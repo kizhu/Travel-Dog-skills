@@ -89,6 +89,8 @@ Identify all `{{PLACEHOLDER}}` markers (~42 placeholders). Then fill each placeh
 
 **Map:** Use Google Maps embed iframe (or destination-specific map service like Kakao for Korea). NOT a CSS-drawn route diagram.
 
+**Map click-to-navigate:** Each `.panel-card` and `.panel-hotel` in the map panel MUST include a `data-loc="lat, lng"` attribute (e.g., `data-loc="37.5563, 126.9220"`). The template includes built-in JavaScript that detects these attributes and enables click-to-navigate: clicking a card re-centers the embedded map iframe on that location, and clicking the map section header resets to the default view. Without `data-loc` attributes, cards will not be interactive.
+
 ### Step 4: 验证
 
 - Check all Unsplash URLs return HTTP 200: `curl -sI {url}` for each

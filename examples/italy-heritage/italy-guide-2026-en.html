@@ -986,6 +986,10 @@
     .tips-section { min-height: 80vh; }
     .itinerary-hero, .prep-hero { min-height: 40vh; }
   }
+.panel-card.active, .panel-hotel.active {
+  background: var(--primary-light);
+  border-left: 3px solid var(--primary);
+}
 </style>
 </head>
 <body>
@@ -1933,6 +1937,35 @@
     el.style.transition = 'all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1)';
     observer.observe(el);
   });
+</script>
+<script>
+(function() {
+  const cards = document.querySelectorAll('.panel-card, .panel-hotel');
+  const iframe = document.querySelector('.map-wrapper iframe');
+  const defaultSrc = iframe.src;
+
+  cards.forEach(card => {
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', function() {
+      const loc = this.getAttribute('data-loc');
+      if (!loc) return;
+      const [lat, lng] = loc.split(',').map(s => s.trim());
+      iframe.src = 'https://maps.google.com/maps?q=' + lat + ',' + lng + '&t=m&z=15&output=embed';
+
+      cards.forEach(c => c.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  const mapTitle = document.querySelector('.map-section .section-header');
+  if (mapTitle) {
+    mapTitle.style.cursor = 'pointer';
+    mapTitle.addEventListener('click', function() {
+      iframe.src = defaultSrc;
+      cards.forEach(c => c.classList.remove('active'));
+    });
+  }
+})();
 </script>
 </body>
 </html>

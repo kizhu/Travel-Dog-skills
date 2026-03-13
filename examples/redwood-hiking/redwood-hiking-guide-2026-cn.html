@@ -495,6 +495,11 @@
     .tips-section { min-height: 80vh; }
     .itinerary-hero, .prep-hero { min-height: 40vh; }
   }
+
+  .panel-card.active, .panel-hotel.active {
+    background: var(--primary-light);
+    border-left: 3px solid var(--primary);
+  }
 </style>
 </head>
 <body>
@@ -581,7 +586,7 @@
         红杉国家公园 Redwood NP（海岸红杉）
       </div>
 
-      <div class="panel-card">
+      <div class="panel-card" data-loc="41.3177, -124.0086">
         <div class="panel-card-head">
           <div class="panel-card-num walk">1</div>
           <div>
@@ -606,7 +611,7 @@
         </div>
       </div>
 
-      <div class="panel-card">
+      <div class="panel-card" data-loc="41.2053, -124.0083">
         <div class="panel-card-head">
           <div class="panel-card-num walk">2</div>
           <div>
@@ -631,7 +636,7 @@
         </div>
       </div>
 
-      <div class="panel-card">
+      <div class="panel-card" data-loc="41.4011, -124.0653">
         <div class="panel-card-head">
           <div class="panel-card-num walk">3</div>
           <div>
@@ -662,7 +667,7 @@
         洪堡红杉州立公园 Humboldt Redwoods
       </div>
 
-      <div class="panel-card">
+      <div class="panel-card" data-loc="40.3509, -123.9217">
         <div class="panel-card-head">
           <div class="panel-card-num metro">4</div>
           <div>
@@ -677,7 +682,7 @@
         <div class="panel-card-desc">31英里的景观公路，穿越地球上最大的原始海岸红杉林(Rockefeller Forest)。沿途有无数停车点和短步道，开开停停玩一天。</div>
       </div>
 
-      <div class="panel-card">
+      <div class="panel-card" data-loc="40.3520, -123.9230">
         <div class="panel-card-head">
           <div class="panel-card-num metro">5</div>
           <div>
@@ -697,7 +702,7 @@
         缪尔森林 Muir Woods（旧金山旁）
       </div>
 
-      <div class="panel-card">
+      <div class="panel-card" data-loc="37.8970, -122.5811">
         <div class="panel-card-head">
           <div class="panel-card-num bonus">6</div>
           <div>
@@ -718,7 +723,7 @@
         巨杉国家公园 Sequoia NP（巨杉）
       </div>
 
-      <div class="panel-card">
+      <div class="panel-card" data-loc="36.5819, -118.7514">
         <div class="panel-card-head">
           <div class="panel-card-num hidden">7</div>
           <div>
@@ -743,7 +748,7 @@
         </div>
       </div>
 
-      <div class="panel-card">
+      <div class="panel-card" data-loc="36.5800, -118.7530">
         <div class="panel-card-head">
           <div class="panel-card-num hidden">8</div>
           <div>
@@ -758,7 +763,7 @@
         <div class="panel-card-desc">花岗岩圆顶上凿出的400级台阶，0.6英里往返但爬升90米。顶部360度无遮挡看 Great Western Divide 山脉全景，值得每一步喘息。</div>
       </div>
 
-      <div class="panel-card">
+      <div class="panel-card" data-loc="36.5800, -118.7530">
         <div class="panel-card-head">
           <div class="panel-card-num hidden">9</div>
           <div>
@@ -772,7 +777,7 @@
         <div class="panel-card-desc">从谢尔曼将军树出发的2.7英里环线，经过"参议院""众议院"等巨杉群。这里的巨杉密度最高，走在其中感觉自己变成了蚂蚁。</div>
       </div>
 
-      <div class="panel-card">
+      <div class="panel-card" data-loc="36.7953, -118.5554">
         <div class="panel-card-head">
           <div class="panel-card-num hidden">10</div>
           <div>
@@ -1226,6 +1231,35 @@
     el.style.transition = 'all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1)';
     observer.observe(el);
   });
+</script>
+<script>
+(function() {
+  const cards = document.querySelectorAll('.panel-card, .panel-hotel');
+  const iframe = document.querySelector('.map-wrapper iframe');
+  const defaultSrc = iframe.src;
+
+  cards.forEach(card => {
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', function() {
+      const loc = this.getAttribute('data-loc');
+      if (!loc) return;
+      const [lat, lng] = loc.split(',').map(s => s.trim());
+      iframe.src = 'https://maps.google.com/maps?q=' + lat + ',' + lng + '&t=m&z=14&output=embed';
+
+      cards.forEach(c => c.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  const mapTitle = document.querySelector('.map-section .section-header');
+  if (mapTitle) {
+    mapTitle.style.cursor = 'pointer';
+    mapTitle.addEventListener('click', function() {
+      iframe.src = defaultSrc;
+      cards.forEach(c => c.classList.remove('active'));
+    });
+  }
+})();
 </script>
 </body>
 </html>
