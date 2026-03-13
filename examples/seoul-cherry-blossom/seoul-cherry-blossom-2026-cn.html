@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌸 汝矣岛樱花地图 · 2026春</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --sakura-pink: #F8B4C8;
+    --sakura-deep: #E8729A;
+    --sakura-light: #FDE8EF;
+    --sakura-white: #FFF5F8;
+    --petal-blush: #F7A8C4;
+    --leaf-green: #7BB86F;
+    --bark-brown: #8B6F5F;
+    --sky-blue: #C8E6F5;
+    --night-blue: #2C3E6B;
+    --gold-accent: #D4A853;
+    --text-dark: #3A2E3E;
+    --text-mid: #6B5E70;
+    --bg-cream: #FFF9F5;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg-cream);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ===== Falling Petals ===== */
+  .petals-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1000;
+    overflow: hidden;
+  }
+
+  .petal {
+    position: absolute;
+    top: -40px;
+    width: 14px;
+    height: 14px;
+    background: var(--sakura-pink);
+    border-radius: 50% 0 50% 50%;
+    opacity: 0.6;
+    animation: fall linear infinite;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(-40px) rotate(0deg) translateX(0); opacity: 0; }
+    10% { opacity: 0.7; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(100vh) rotate(720deg) translateX(80px); opacity: 0; }
+  }
+
+  /* ===== Photo Credits ===== */
+  .photo-credit {
+    position: absolute;
+    bottom: 12px;
+    right: 16px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    z-index: 2;
+    text-decoration: none;
+  }
+  .photo-credit:hover { color: rgba(255,255,255,0.8); }
+
+  /* ===== Hero Section ===== */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: url('https://images.unsplash.com/photo-1485186337913-a42c84d7ffcc?w=1920&q=80&auto=format') center/cover no-repeat;
+    padding: 40px 20px;
+    overflow: hidden;
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(253,232,239,0.82) 0%, rgba(255,249,245,0.88) 50%, rgba(255,255,255,0.95) 100%);
+    z-index: 1;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    left: -100px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(248,180,200,0.3) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 8s ease-in-out infinite;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px;
+    right: -80px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(200,230,245,0.3) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 10s ease-in-out infinite reverse;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(30px, -20px); }
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--sakura-deep), var(--gold-accent));
+    color: white;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    padding: 8px 24px;
+    border-radius: 30px;
+    margin-bottom: 32px;
+    position: relative;
+    z-index: 3;
+    animation: fadeUp 1s ease-out;
+  }
+
+  .hero-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--text-dark);
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.2s both;
+  }
+
+  .hero-title .highlight {
+    background: linear-gradient(135deg, var(--sakura-deep) 30%, var(--gold-accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: clamp(16px, 2.5vw, 22px);
+    color: var(--text-mid);
+    margin-top: 20px;
+    font-weight: 300;
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.4s both;
+  }
+
+  .hero-date {
+    margin-top: 32px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.6s both;
+  }
+
+  .date-chip {
+    background: white;
+    border: 1.5px solid var(--sakura-pink);
+    padding: 10px 22px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--sakura-deep);
+    box-shadow: 0 4px 20px rgba(232,114,154,0.1);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-mid);
+    font-size: 13px;
+    z-index: 2;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  .scroll-hint svg {
+    width: 24px;
+    height: 24px;
+    stroke: var(--sakura-deep);
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== Forecast Banner ===== */
+  .forecast-banner {
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1657073025942-55287e04c0d2?w=1920&q=80&auto=format') center 40% / cover no-repeat;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+  }
+  .forecast-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(44,62,107,0.75) 0%, rgba(74,63,107,0.82) 100%);
+    z-index: 0;
+  }
+  .forecast-banner > *:not(.photo-credit) { position: relative; z-index: 1; }
+
+  .forecast-banner h2 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(32px, 5vw, 44px);
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .forecast-banner p {
+    font-size: clamp(15px, 2vw, 18px);
+    opacity: 0.85;
+    max-width: 700px;
+    margin: 0 auto 48px;
+    line-height: 1.8;
+  }
+
+  .forecast-grid {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: nowrap;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .forecast-card {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 20px;
+    padding: 32px 40px;
+    backdrop-filter: blur(12px);
+    min-width: 180px;
+  }
+
+  .forecast-card .label {
+    font-size: 13px;
+    opacity: 0.7;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .forecast-card .value {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(26px, 3.5vw, 34px);
+    font-weight: 700;
+    margin-top: 10px;
+    color: var(--sakura-pink);
+  }
+
+  .forecast-card .note {
+    font-size: 13px;
+    opacity: 0.6;
+    margin-top: 6px;
+  }
+
+  /* Bloom Timeline */
+  .bloom-timeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    max-width: 700px;
+    margin: 40px auto 0;
+    position: relative;
+  }
+  .bloom-timeline::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0; right: 0;
+    height: 2px;
+    background: rgba(255,255,255,0.2);
+    transform: translateY(-50%);
+  }
+  .bloom-stage {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    padding: 0 6px;
+  }
+  .bloom-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    border: 2px solid rgba(255,255,255,0.5);
+    margin: 0 auto 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .bloom-stage.active .bloom-dot {
+    background: var(--sakura-pink);
+    border-color: white;
+    box-shadow: 0 0 12px rgba(248,180,200,0.6);
+  }
+  .bloom-stage.highlight .bloom-dot {
+    width: 18px; height: 18px;
+    background: #FFD700;
+    border-color: white;
+    box-shadow: 0 0 16px rgba(255,215,0,0.5);
+  }
+  .bloom-date {
+    font-size: 13px;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 2px;
+  }
+  .bloom-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+  }
+  .bloom-stage.active .bloom-label { color: var(--sakura-pink); }
+  .bloom-stage.highlight .bloom-label {
+    color: #FFD700;
+    font-weight: 600;
+  }
+
+  /* Outfit Tips */
+  .outfit-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: 740px;
+    margin: 36px auto 0;
+  }
+  .outfit-card {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 16px 20px;
+    backdrop-filter: blur(10px);
+    flex: 1;
+    min-width: 160px;
+    max-width: 240px;
+  }
+  .outfit-card .outfit-icon {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sakura-pink);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .outfit-card .outfit-text {
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* ===== Map Section ===== */
+  .map-section-wrapper {
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1493084607638-3ebe6bb51264?w=1920&q=80&auto=format') center 30% / cover no-repeat;
+  }
+  .map-section-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,249,245,0.92) 0%, rgba(255,249,245,0.85) 50%, rgba(255,249,245,0.92) 100%);
+  }
+  .map-section-wrapper .map-section {
+    position: relative;
+    z-index: 1;
+  }
+  .map-section {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 20px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .map-container {
+    display: flex;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.10);
+    border: 1.5px solid rgba(248,180,200,0.3);
+    background: white;
+    height: 85vh;
+    min-height: 600px;
+    max-height: 900px;
+  }
+
+  /* Left Panel */
+  .map-panel {
+    width: 440px;
+    min-width: 440px;
+    overflow-y: auto;
+    border-right: 1px solid #f0e8ec;
+    background: #FEFBFC;
+  }
+
+  .map-panel::-webkit-scrollbar { width: 5px; }
+  .map-panel::-webkit-scrollbar-thumb { background: var(--sakura-pink); border-radius: 4px; }
+  .map-panel::-webkit-scrollbar-track { background: transparent; }
+
+  /* Hotel header */
+  .panel-hotel {
+    padding: 20px 24px;
+    background: linear-gradient(135deg, #E8F5E8, #F0FAF0);
+    border-bottom: 1px solid #C8E0C8;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .panel-hotel:hover { background: linear-gradient(135deg, #DCF0DC, #E4F5E4); }
+
+  .panel-hotel-icon {
+    width: 44px; height: 44px; min-width: 44px;
+    border-radius: 12px;
+    background: #4CAF50;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .panel-hotel-icon svg { width: 22px; height: 22px; fill: white; }
+
+  .panel-hotel-info { flex: 1; }
+  .panel-hotel-label { font-size: 10px; font-weight: 700; color: #4CAF50; letter-spacing: 1.5px; margin-bottom: 2px; }
+  .panel-hotel-name { font-family: 'Noto Serif SC', serif; font-size: 16px; font-weight: 700; color: var(--text-dark); }
+  .panel-hotel-sub { font-size: 12px; color: var(--text-mid); margin-top: 1px; }
+
+  /* Zone titles */
+  .panel-zone-title {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 16px 24px 10px;
+    color: var(--text-dark);
+    background: #FEFBFC;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    border-bottom: 1px solid #f0e8ec;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-zone-title .zone-dot {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+  }
+
+  /* Spot cards in panel */
+  .panel-card {
+    padding: 18px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-bottom: 1px solid #f5f0f2;
+    position: relative;
+  }
+  .panel-card:hover { background: #FFF5F8; }
+  .panel-card.active { background: #FDE8EF; }
+  .panel-card.active::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 4px; background: var(--sakura-deep); border-radius: 0 2px 2px 0;
+  }
+
+  .panel-card-head {
+    display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px;
+  }
+  .panel-card-num {
+    width: 30px; height: 30px; min-width: 30px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: white; margin-top: 1px;
+  }
+  .panel-card-num.walk { background: var(--sakura-deep); }
+  .panel-card-num.metro { background: var(--night-blue); }
+  .panel-card-num.bonus { background: var(--gold-accent); }
+  .panel-card-num.hidden { background: #2E7D32; }
+  .panel-card-num.food { background: #E65100; }
+
+  .panel-card-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 16px; font-weight: 700; color: var(--text-dark); line-height: 1.3;
+  }
+  .panel-card-title-en {
+    font-size: 11px; color: var(--text-mid); margin-top: 2px; font-weight: 400;
+  }
+
+  .panel-card-tags {
+    display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .panel-card-tag {
+    font-size: 11px; padding: 3px 10px; border-radius: 12px; font-weight: 500;
+  }
+  .panel-card-tag.walk { background: #FDE8EF; color: var(--sakura-deep); }
+  .panel-card-tag.metro { background: #E8EDF8; color: var(--night-blue); }
+  .panel-card-tag.bonus { background: #FDF3E0; color: #B8860B; }
+  .panel-card-tag.hidden { background: #E8F5E8; color: #2E7D32; }
+  .panel-card-tag.food { background: #FFF3E0; color: #E65100; }
+
+  .panel-card-desc {
+    font-size: 13px; line-height: 1.7; color: var(--text-mid); margin-bottom: 12px;
+  }
+
+  /* Distance + transit info bar */
+  .panel-card-route {
+    display: flex; flex-wrap: wrap; gap: 6px 14px;
+    padding: 10px 14px;
+    background: #F9F6F7;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .route-item {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--text-dark); font-weight: 500;
+  }
+  .route-item svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .route-item .route-label { color: var(--text-mid); font-weight: 400; }
+
+  /* Meta row */
+  .panel-card-meta {
+    display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-mid);
+  }
+  .panel-card-meta .meta-item { display: flex; align-items: center; gap: 4px; }
+  .panel-card-meta svg { width: 13px; height: 13px; flex-shrink: 0; opacity: 0.6; }
+
+  /* Nav button */
+  .panel-card-nav {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-top: 10px; font-size: 12px; font-weight: 500;
+    color: var(--sakura-deep); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .panel-card-nav:hover { color: var(--night-blue); }
+  .panel-card-nav svg { width: 12px; height: 12px; }
+
+  /* Map Right Side */
+  .map-wrapper { flex: 1; position: relative; }
+  #cherry-map { width: 100%; height: 100%; }
+
+  /* Custom Leaflet popup */
+  .leaflet-popup-content-wrapper {
+    border-radius: 14px !important;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.15) !important;
+    padding: 0 !important;
+  }
+  .leaflet-popup-content { margin: 0 !important; min-width: 220px; max-width: 280px; }
+  .popup-inner { padding: 14px 16px; }
+  .popup-inner .popup-zone { font-size: 11px; font-weight: 600; letter-spacing: 1px; margin-bottom: 3px; }
+  .popup-inner .popup-zone.walk { color: var(--sakura-deep); }
+  .popup-inner .popup-zone.metro { color: var(--night-blue); }
+  .popup-inner .popup-zone.bonus { color: var(--gold-accent); }
+  .popup-inner .popup-zone.hotel { color: var(--leaf-green); }
+  .popup-inner .popup-zone.hidden { color: #2E7D32; }
+  .popup-inner .popup-zone.food { color: #E65100; }
+  .popup-inner .popup-name { font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 2px; }
+  .popup-inner .popup-dist { font-size: 12px; color: var(--sakura-deep); font-weight: 500; margin-bottom: 6px; }
+  .popup-inner .popup-desc { font-size: 12px; line-height: 1.6; color: var(--text-mid); margin-bottom: 10px; }
+  .popup-inner .popup-nav {
+    display: inline-block; font-size: 12px; color: white; background: var(--sakura-deep);
+    padding: 5px 14px; border-radius: 20px; text-decoration: none; font-weight: 500;
+  }
+  .popup-inner .popup-nav:hover { background: var(--night-blue); }
+
+  /* Map Legend inside map */
+  .map-legend-overlay {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 800;
+    display: flex; gap: 14px; background: rgba(255,255,255,0.95);
+    padding: 7px 18px; border-radius: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    font-size: 12px; color: var(--text-mid);
+  }
+  .map-legend-overlay span { display: flex; align-items: center; gap: 5px; }
+  .map-legend-overlay .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    .map-container { flex-direction: column; height: auto; max-height: none; }
+    .map-panel { width: 100%; min-width: 100%; max-height: 50vh; border-right: none; border-bottom: 1px solid #f0e8ec; }
+    .map-wrapper { height: 400px; }
+  }
+
+  /* Section header (reused) */
+  .section-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .section-header h2 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 900;
+    color: var(--text-dark);
+  }
+  .section-header .divider {
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, var(--sakura-deep), var(--gold-accent));
+    margin: 16px auto; border-radius: 2px;
+  }
+  .section-header p {
+    color: var(--text-mid); font-size: 15px;
+    max-width: 500px; margin: 0 auto; line-height: 1.7;
+  }
+
+  /* ===== Itinerary Hero ===== */
+  .itinerary-hero {
+    position: relative;
+    min-height: 50vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: url('https://images.unsplash.com/photo-1688171200066-2418f29abcf9?w=1920&q=80&auto=format') center 60% / cover no-repeat;
+    overflow: hidden;
+  }
+  .itinerary-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,249,245,0.4) 0%, rgba(58,46,62,0.6) 60%, rgba(58,46,62,0.85) 100%);
+  }
+  .itinerary-hero .section-header {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0;
+  }
+  .itinerary-hero .section-header h2 { color: white; }
+  .itinerary-hero .section-header p { color: rgba(255,255,255,0.85); }
+  .itinerary-hero .section-header .divider {
+    background: linear-gradient(90deg, var(--sakura-pink), var(--gold-accent));
+  }
+
+  /* ===== Itinerary Section ===== */
+  .itinerary-section {
+    padding: 60px 20px 80px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .day-block {
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .day-num {
+    width: 56px; height: 56px; min-width: 56px;
+    border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: white; font-weight: 700;
+    background: linear-gradient(135deg, var(--sakura-deep), #C2185B);
+  }
+  .day-num .d-label { font-size: 10px; letter-spacing: 1px; opacity: 0.85; }
+  .day-num .d-number { font-size: 22px; line-height: 1; font-family: 'Noto Serif SC', serif; }
+
+  .day-info h3 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 20px; font-weight: 700; color: var(--text-dark);
+  }
+  .day-info .day-date {
+    font-size: 13px; color: var(--text-mid); margin-top: 2px;
+  }
+
+  .day-timeline {
+    padding-left: 28px;
+    border-left: 2px solid #F0E4E8;
+    display: flex; flex-direction: column; gap: 0;
+  }
+
+  .tl-item {
+    position: relative;
+    padding: 0 0 24px 28px;
+  }
+  .tl-item:last-child { padding-bottom: 0; }
+
+  .tl-item::before {
+    content: '';
+    position: absolute; left: -7px; top: 4px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: white;
+    border: 2.5px solid var(--sakura-deep);
+  }
+  .tl-item.food::before { border-color: #E65100; }
+  .tl-item.move::before { border-color: #9E9E9E; background: #E0E0E0; width: 8px; height: 8px; left: -5px; top: 6px; }
+
+  .tl-time {
+    font-size: 12px; font-weight: 700; color: var(--sakura-deep);
+    margin-bottom: 3px; letter-spacing: 0.3px;
+  }
+  .tl-item.food .tl-time { color: #E65100; }
+  .tl-item.move .tl-time { color: #9E9E9E; }
+
+  .tl-title {
+    font-size: 15px; font-weight: 600; color: var(--text-dark);
+    margin-bottom: 3px;
+  }
+
+  .tl-desc {
+    font-size: 13px; line-height: 1.7; color: var(--text-mid);
+  }
+
+  .tl-tag {
+    display: inline-block;
+    font-size: 10px; font-weight: 600; padding: 2px 8px;
+    border-radius: 8px; margin-right: 4px; margin-top: 6px;
+  }
+  .tl-tag.cherry { background: #FDE8EF; color: var(--sakura-deep); }
+  .tl-tag.eat { background: #FFF3E0; color: #E65100; }
+  .tl-tag.shop { background: #E8EDF8; color: var(--night-blue); }
+  .tl-tag.photo { background: #E8F5E8; color: #2E7D32; }
+  .tl-tag.night { background: #EDE7F6; color: #5E35B1; }
+
+  .day-tip {
+    margin-top: 16px;
+    padding: 14px 18px;
+    background: #FFF9F0;
+    border-left: 3px solid var(--gold-accent);
+    border-radius: 0 10px 10px 0;
+    font-size: 13px; color: var(--text-mid); line-height: 1.7;
+  }
+  .day-tip strong { color: var(--text-dark); }
+
+  /* ===== Tips Section ===== */
+  .tips-section {
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1771754337677-a3c7656aeb2c?w=1920&q=80&auto=format') center / cover no-repeat;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+  }
+  .tips-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(253,232,239,0.88) 0%, rgba(255,240,232,0.92) 100%);
+    z-index: 0;
+  }
+  .tips-section > *:not(.photo-credit) { position: relative; z-index: 1; }
+
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .tip-card {
+    background: white;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+  }
+
+  .tip-card .tip-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+  }
+
+  .tip-card h3 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-dark);
+  }
+
+  .tip-card p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text-mid);
+  }
+
+  /* ===== Prep Hero ===== */
+  .prep-hero {
+    position: relative;
+    min-height: 50vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: url('https://images.unsplash.com/photo-1570365473297-4a454f76ff0e?w=1920&q=80&auto=format') center 45% / cover no-repeat;
+    overflow: hidden;
+  }
+  .prep-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,249,245,0.3) 0%, rgba(58,46,62,0.55) 50%, rgba(58,46,62,0.85) 100%);
+  }
+  .prep-hero .section-header {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0;
+  }
+  .prep-hero .section-header h2 { color: white; }
+  .prep-hero .section-header p { color: rgba(255,255,255,0.85); }
+  .prep-hero .section-header .divider {
+    background: linear-gradient(90deg, var(--sakura-pink), var(--gold-accent));
+  }
+
+  /* ===== Prep Checklist Section ===== */
+  .prep-section {
+    padding: 60px 20px 80px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .prep-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    margin-top: 40px;
+  }
+
+  .prep-phase {
+    position: relative;
+    padding-left: 32px;
+    border-left: 3px solid var(--sakura-pink);
+  }
+
+  .prep-phase-label {
+    position: absolute;
+    left: -82px;
+    top: 0;
+    width: 64px;
+    text-align: right;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sakura-deep);
+    line-height: 1.3;
+  }
+
+  .prep-phase-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+    padding-left: 4px;
+  }
+
+  .prep-phase-title::before {
+    content: '';
+    position: absolute;
+    left: -9px;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    background: var(--sakura-deep);
+    border-radius: 50%;
+    border: 3px solid var(--bg-cream);
+  }
+
+  .prep-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .prep-card {
+    background: white;
+    border-radius: 12px;
+    padding: 16px 20px;
+    border: 1px solid #F0E4E8;
+    transition: all 0.2s ease;
+  }
+
+  .prep-card:hover {
+    border-color: var(--sakura-deep);
+    box-shadow: 0 4px 16px rgba(232, 114, 154, 0.1);
+  }
+
+  .prep-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .prep-card-icon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .prep-card-icon.app { background: #5B7FFF; }
+  .prep-card-icon.book { background: var(--sakura-deep); }
+  .prep-card-icon.buy { background: var(--gold-accent); }
+  .prep-card-icon.info { background: #4CAF50; }
+
+  .prep-card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+
+  .prep-card-body {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text-mid);
+  }
+
+  .prep-card-body strong {
+    color: var(--text-dark);
+  }
+
+  .prep-highlight {
+    display: inline-block;
+    background: var(--sakura-light);
+    color: var(--sakura-deep);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-top: 6px;
+  }
+
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .app-item {
+    background: #F8F5FF;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .app-item-name {
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 2px;
+  }
+
+  .app-item-use {
+    font-size: 12px;
+    color: var(--text-mid);
+  }
+
+  /* ===== Footer ===== */
+  .footer {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--bg-cream);
+    color: var(--text-mid);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .footer .heart {
+    color: var(--sakura-deep);
+    font-size: 18px;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 640px) {
+    .spot-cards {
+      grid-template-columns: 1fr;
+    }
+    .forecast-grid {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .forecast-card { min-width: 140px; flex: 1; }
+    .hero { min-height: 90vh; }
+    .forecast-banner { min-height: 80vh; }
+    .map-section { min-height: auto; }
+    .tips-section { min-height: 80vh; }
+    .itinerary-hero, .prep-hero { min-height: 40vh; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Falling Petals -->
+<div class="petals-container" id="petals"></div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-overlay"></div>
+  <div class="hero-badge">KIZHU'S CHERRY BLOSSOM MAP · 2026</div>
+  <h1 class="hero-title">
+    汝矣岛<br><span class="highlight">樱花地图</span>
+  </h1>
+  <p class="hero-sub">서울 여의도 벚꽃 가이드 · Seoul Yeouido Cherry Blossom Guide</p>
+  <div class="hero-date">
+    <span class="date-chip">🗓️ 4月6日 – 4月10日</span>
+    <span class="date-chip">🌸 预计满开期</span>
+    <span class="date-chip">🇰🇷 首尔 Seoul</span>
+  </div>
+  <div class="scroll-hint">
+    <span>向下探索</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+</section>
+
+<!-- Forecast Banner -->
+<section class="forecast-banner">
+  <h2>🌸 2026 首尔樱花预报</h2>
+  <p>据韩国气象厅预测，2026年首尔樱花将于4月3日前后开花，约一周后进入满开期。你的行程（4/6–4/10）正好赶上最佳观赏期！</p>
+  <div class="forecast-grid">
+    <div class="forecast-card">
+      <div class="label">首尔开花日</div>
+      <div class="value">4月3日</div>
+      <div class="note">预计</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">满开期</div>
+      <div class="value">4月7–12日</div>
+      <div class="note">约开花后一周</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">汝矣岛庆典</div>
+      <div class="value">4月6–15日</div>
+      <div class="note">预计日期</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">气温参考</div>
+      <div class="value">12–15°C</div>
+      <div class="note">白天 / 夜间3–5°C</div>
+    </div>
+  </div>
+
+  <a class="photo-credit" href="https://unsplash.com/@munirrani" target="_blank">Photo: Munir Rani / Unsplash</a>
+</section>
+
+<!-- Interactive Map -->
+<div class="map-section-wrapper">
+<section class="map-section">
+  <div class="section-header">
+    <h2>景点地图总览</h2>
+    <div class="divider"></div>
+    <p>左侧点击景点名称，地图自动定位并展示详情</p>
+  </div>
+  <div class="map-container">
+    <!-- Left Panel -->
+    <div class="map-panel" id="map-panel"></div>
+    <!-- Right Map -->
+    <div class="map-wrapper">
+      <div id="cherry-map"></div>
+      <div class="map-legend-overlay">
+        <span><i class="dot" style="background:#4CAF50"></i> 酒店</span>
+        <span><i class="dot" style="background:#E8729A"></i> 步行圈</span>
+        <span><i class="dot" style="background:#2C3E6B"></i> 地铁圈</span>
+        <span><i class="dot" style="background:#2E7D32"></i> 小众</span>
+        <span><i class="dot" style="background:#E65100"></i> 美食</span>
+        <span><i class="dot" style="background:#D4A853"></i> 推荐</span>
+      </div>
+    </div>
+  </div>
+</section>
+<a class="photo-credit" href="https://unsplash.com/@abbiebernet" target="_blank" style="z-index:1">Photo: Abbie Bernet / Unsplash</a>
+</div>
+
+<!-- Itinerary Hero -->
+<div class="itinerary-hero">
+  <div class="section-header">
+    <h2>四天三夜行程规划</h2>
+    <div class="divider"></div>
+    <p>4月6日中午到 → 4月10日下午走 · 全程工作日避开60%人潮 · 时间差+路线差+升维体验</p>
+  </div>
+  <a class="photo-credit" href="https://unsplash.com/@justinzhu" target="_blank">Photo: Justin Zhu / Unsplash</a>
+</div>
+
+<!-- Itinerary -->
+<section class="itinerary-section">
+
+  <!-- Day 1 -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">1</span></div>
+      <div class="day-info">
+        <h3>落地日 · 汝矣岛初见+高空日落</h3>
+        <div class="day-date">4月6日 周日 · 下午到达</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">12:00 - 13:30</div>
+        <div class="tl-title">抵达酒店 → The Hyundai Seoul 午饭</div>
+        <div class="tl-desc">放下行李，步行5分钟到The Hyundai。B1层 Hao'Sum港式点心或Layered司康（先去排号再逛商场）。5楼空中花园拍照。</div>
+        <span class="tl-tag eat">午餐</span>
+        <span class="tl-tag shop">购物</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">14:00 - 16:00</div>
+        <div class="tl-title">汝矣岛汉江公园 · 第一眼樱花</div>
+        <div class="tl-desc">从商场出来往南走8分钟到汉江边。用Ttareungi共享单车（1,000韩元≈5元/小时）沿江骑行，或学韩国人铺垫子买炸鸡啤酒在樱花树下野餐。你到首尔的第一眼樱花。</div>
+        <span class="tl-tag cherry">赏樱</span>
+        <span class="tl-tag photo">骑行/野餐</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">16:30 - 17:30</div>
+        <div class="tl-title">汉江樱花游轮 · 日落航线</div>
+        <div class="tl-desc">从汉江公园码头出发（步行5分钟），坐Magic Hour日落航线。从水面仰望两岸粉色花海+金色晚霞 -- 这个视角完全避开地面人潮，是汝矣岛最梦幻的打开方式。</div>
+        <span class="tl-tag cherry">水上赏樱</span>
+        <span class="tl-tag photo">日落</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">18:00 - 19:00</div>
+        <div class="tl-title">殷虎食堂 · 1932年的牛尾汤</div>
+        <div class="tl-desc">回酒店方向，步行7分钟到这家四代传承的老店。一碗热腾腾的牛尾汤驱散傍晚的凉意。22,000韩元(≈110元)，被指定为首尔「未来遗产」。</div>
+        <span class="tl-tag eat">晚餐 · 22,000韩元≈110元</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">19:30 - 20:30</div>
+        <div class="tl-title">VVERTIGO 屋顶酒吧 · 从高处俯瞰夜樱</div>
+        <div class="tl-desc">Conrad Seoul 9楼露台酒吧，从你酒店步行即到。在高处端着一杯酒俯瞰汝矣岛夜景和街道上的樱花灯光，和地面赏樱是完全不同的体验维度。</div>
+        <span class="tl-tag night">屋顶酒吧</span>
+        <span class="tl-tag photo">高空视角</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">21:00 - 22:00</div>
+        <div class="tl-title">轮中路深夜漫步 · 庆典散场后的安静</div>
+        <div class="tl-desc">庆典21点后人群散去，但路灯仍然照亮1,886棵樱花。没有商贩没有表演，只有你和安静的粉色隧道。这是住在汝矣岛才有的特权 -- 别人都赶末班地铁回去了。</div>
+        <span class="tl-tag cherry">深夜赏樱</span>
+        <span class="tl-tag night">独享</span>
+      </div>
+    </div>
+    <div class="day-tip">
+      <strong>避人潮：</strong>游轮从水上看樱花，零人挤人。VVERTIGO从高处看，换个维度。轮中路21点后人散了才去，安静得像私人花园。到酒店后先下载Naver Map（Google Maps在韩国不能导航）。打车用Uber最方便。
+    </div>
+  </div>
+
+  <!-- Day 2 -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">2</span></div>
+      <div class="day-info">
+        <h3>拂晓独占+麻浦小众 · 别人还在睡你已拍完</h3>
+        <div class="day-date">4月7日 周一 · 满开第一天</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">05:30 - 07:00</div>
+        <div class="tl-title">轮中路拂晓独占 · 整条隧道只有你</div>
+        <div class="tl-desc">今天是满开预测第一天。5:30出门，步行15分钟到轮中路。日出约6:10，阳光从东侧打在樱花上呈现金粉色 -- 这个颜色白天完全看不到。走国会大厦后方（北侧）的冷门段，树龄30-40年的巨大树冠交织成拱顶。住在汝矣岛的绝对优势 -- 住明洞的人这时候还在睡。</div>
+        <span class="tl-tag cherry">独享赏樱</span>
+        <span class="tl-tag photo">金粉色晨光</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">07:30 - 08:30</div>
+        <div class="tl-title">回酒店休息 / 便利店咖啡早餐</div>
+        <div class="tl-desc">拍完回酒店补个觉，或在便利店买杯咖啡+三明治。CU和GS25到处都有。</div>
+        <span class="tl-tag eat">早餐</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">09:30 - 10:30</div>
+        <div class="tl-title">能洞芹菜 · 米其林必比登</div>
+        <div class="tl-desc">酒店附近步行10分钟。米其林必比登推荐，芹菜牛骨汤清爽鲜美+生牛肉拌饭。人均15,000韩元(≈75元)，性价比极高的米其林。</div>
+        <span class="tl-tag eat">早午餐 · 必比登 · 15,000韩元≈75元</span>
+      </div>
+      <div class="tl-item move">
+        <div class="tl-time">11:00</div>
+        <div class="tl-title">打车过麻浦大桥 → 麻浦区（约10分钟）</div>
+        <div class="tl-desc"></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">11:15 - 12:30</div>
+        <div class="tl-title">仙游岛公园 · 汉江中的粉色岛屿</div>
+        <div class="tl-desc">汉江中央的岛屿公园。原水厂改建，废弃水处理池+樱花的对比极具冲击力。岛上空间有限，人流自然被控制。从仙游桥上拍全岛俯瞰是绝美画面。</div>
+        <span class="tl-tag cherry">赏樱</span>
+        <span class="tl-tag photo">小众绝景</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">12:45 - 14:00</div>
+        <div class="tl-title">经义线林荫路 · 废弃铁路上的樱花</div>
+        <div class="tl-desc">打车10分钟到孔德段。废弃铁路改造的城市绿道，两侧樱花形成走廊。旁边有「经义线书街」可以借书在樱花树下读。周一因商务区反而人少。</div>
+        <span class="tl-tag cherry">赏樱</span>
+        <span class="tl-tag photo">文艺范</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">14:00 - 15:00</div>
+        <div class="tl-title">望远市场 · 边走边吃的烟火气</div>
+        <div class="tl-desc">步行到望远市场（6号线望远站旁）。比南大门更本地的传统市场：甜辣炸鸡块(5,000韩元≈25元)、红糖糯米饼(2,000韩元≈10元)、手工刀切面(7,000韩元≈35元)。这才是真正的首尔味道。</div>
+        <span class="tl-tag eat">市场小吃 · 5,000-15,000韩元≈25-75元</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">15:30 - 16:30</div>
+        <div class="tl-title">望远洞樱花隧道 · 居民区秘境</div>
+        <div class="tl-desc">从市场步行10分钟到望远洞希雨亭路。藏在居民区里的樱花+梅花混合隧道，没有游客，只有散步的当地居民和他们的狗。</div>
+        <span class="tl-tag cherry">秘境</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">17:00 - 18:00</div>
+        <div class="tl-title">马浦新光文化林 · 对望汝矣岛的日落</div>
+        <div class="tl-desc">打车5分钟到旧发电站改造的新公园。隔江对望汝矣岛 -- 樱花+汉江+城市天际线，本地人称这里日落时分的景色为「奇幻」。游客极少。</div>
+        <span class="tl-tag cherry">赏樱</span>
+        <span class="tl-tag photo">日落绝佳</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">18:30 - 20:00</div>
+        <div class="tl-title">麻浦炭火烤肉巷 · 韩式BBQ</div>
+        <div class="tl-desc">打车到孔德站附近的"麻浦烤肉一条街"。20年以上老店用炭火烤猪排骨，秘制酱料腌肉有烟熏香气。点猪横膈膜(갈매기살)+大酱汤是经典搭配。</div>
+        <span class="tl-tag eat">晚餐 · BBQ · 15,000-25,000韩元≈75-125元</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">20:30 - 22:00</div>
+        <div class="tl-title">延南洞樱花小巷 · 咖啡街散步</div>
+        <div class="tl-desc">从烤肉店步行到延南洞。东桥路41街中间种着樱花树，两侧全是独立咖啡馆和小酒馆。找一家坐下来喝一杯，感受首尔年轻人最喜欢的夜晚打开方式。</div>
+        <span class="tl-tag cherry">夜间赏樱</span>
+        <span class="tl-tag night">文艺夜生活</span>
+      </div>
+    </div>
+    <div class="day-tip">
+      <strong>避人潮：</strong>5:30拂晓轮中路是此行最大的杀手锏 -- 你住在旁边，零通勤。走国会大厦北侧冷门段，不走KBS那端（商贩集中最挤）。望远市场上午去人少食材新鲜。注意：美笔潭周一不开，烤肉巷天天开更靠谱。
+    </div>
+  </div>
+
+  <!-- Day 3 -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">3</span></div>
+      <div class="day-info">
+        <h3>古宫樱花+广藏市场+爵士夜 · 经典但不俗</h3>
+        <div class="day-date">4月8日 周二 · 景福宫闭馆 → 昌庆宫（更好！）</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">09:00 - 11:00</div>
+        <div class="tl-title">昌庆宫 · 五大宫樱花最密+游客最少</div>
+        <div class="tl-desc">景福宫周二闭馆，但昌庆宫才是隐藏的赢家 -- 五大古宫中樱花密度最高，游客却最少。穿韩服免票入场。日据时期大量种植的樱花树至今保持极高密度。旁边的昌德宫秘苑（限人数，需提前官网预约）也值得一看。</div>
+        <span class="tl-tag cherry">古宫赏樱</span>
+        <span class="tl-tag photo">韩服免票</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">11:30 - 12:30</div>
+        <div class="tl-title">三清洞面疙瘩 · 9,000韩元(≈45元)的惊艳</div>
+        <div class="tl-desc">从昌庆宫步行15分钟到三清洞。南瓜蛤蜊面疙瘩汤，面片手撕，汤底鲜甜。菜单只有几样 -- 面疙瘩汤+葱饼，简单但味道让人惊叹。人均9,000韩元(≈45元)。</div>
+        <span class="tl-tag eat">午餐 · 9,000韩元≈45元</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">13:00 - 14:30</div>
+        <div class="tl-title">广藏市场 · 百年市场边走边吃</div>
+        <div class="tl-desc">1905年开业的韩国第一个常设市场。必吃：绿豆煎饼(5,000韩元≈25元)、"上瘾"的麻药紫菜卷(3,000韩元≈15元)、生拌牛肉配蛋黄和梨丝(15,000韩元≈75元)。坐在摊位吧台前吃最有氛围。推荐"顺姬家"一站吃齐。工作日下午人最少。</div>
+        <span class="tl-tag eat">市场美食 · 3,000-15,000韩元≈15-75元</span>
+        <span class="tl-tag photo">百年市场</span>
+      </div>
+      <div class="tl-item move">
+        <div class="tl-time">15:00</div>
+        <div class="tl-title">地铁 → 蚕室站（约25分钟）</div>
+        <div class="tl-desc">1号线钟路5街→2号线蚕室站10号口</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">15:30 - 17:30</div>
+        <div class="tl-title">石村湖 · 乐天塔下的樱花湖</div>
+        <div class="tl-desc">双子湖被上千棵樱花树环绕，555m乐天世界塔作为背景。绕湖一圈约40分钟。工作日下午人比周末少太多。湖面樱花倒影是汝矣岛没有的构图 -- 必拍。</div>
+        <span class="tl-tag cherry">赏樱</span>
+        <span class="tl-tag photo">天际线+倒影</span>
+      </div>
+      <div class="tl-item move">
+        <div class="tl-time">18:00</div>
+        <div class="tl-title">打车 → 梨泰院（约20分钟）</div>
+        <div class="tl-desc"></div>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">18:30 - 20:30</div>
+        <div class="tl-title">Mosu Seoul 或 Zero Complex · 米其林大餐</div>
+        <div class="tl-desc">如果提前订到了Mosu Seoul（二星），今晚就是此行的美食巅峰。没订到也别遗憾 -- Zero Complex（一星）用法式技巧处理韩国食材，自然酒配餐是亮点。没订到米其林？直接去梨泰院找一家本地小馆，照样精彩。</div>
+        <span class="tl-tag eat">晚餐 · 米其林星级</span>
+        <span class="tl-tag night">重头戏</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">21:00 - 22:30</div>
+        <div class="tl-title">All That Jazz · 首尔最老牌爵士酒吧</div>
+        <div class="tl-desc">1976年开业的梨泰院爵士俱乐部，首尔夜生活的活化石。音响效果好，社区氛围浓。周二晚上常有优质表演。点一杯威士忌，配着现场爵士结束这一天。</div>
+        <span class="tl-tag night">爵士酒吧</span>
+      </div>
+    </div>
+    <div class="day-tip">
+      <strong>避人潮：</strong>昌庆宫比景福宫人少太多但樱花更密，是真正的隐藏赢家。广藏市场工作日下午去比周末好很多。Mosu需提前2-4周CatchTable预约（人均420,000韩元≈2,100元）。韩服租赁推荐惠化站附近的店，比景福宫门口便宜。昌德宫秘苑限人数需提前官网预约。
+    </div>
+  </div>
+
+  <!-- Day 4 -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">4</span></div>
+      <div class="day-info">
+        <h3>景福宫+南山日落+帐篷摊夜 · 把韩国味拉满</h3>
+        <div class="day-date">4月9日 周三 · 景福宫今天开馆！</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">09:00 - 10:30</div>
+        <div class="tl-title">景福宫 · 韩服赏樱（开门就进）</div>
+        <div class="tl-desc">周三景福宫正常开放。穿韩服免票入场。09:00开门时人最少 -- 趁第一批进去。勤政殿前的樱花和传统建筑组合是最经典的韩国春天画面。</div>
+        <span class="tl-tag cherry">古宫赏樱</span>
+        <span class="tl-tag photo">韩服免票</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">11:00 - 12:00</div>
+        <div class="tl-title">土俗村参鸡汤 · 前总统常去的店</div>
+        <div class="tl-desc">景福宫2号出口步行5分钟。整只嫩鸡塞满糯米和人参，汤头滋补鲜美。前总统卢武铉常来，Google 4.2+高分。基础款15,000韩元(≈75元)性价比最高，配绿豆饼一起吃。</div>
+        <span class="tl-tag eat">午餐 · 15,000韩元≈75元</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">12:30 - 14:00</div>
+        <div class="tl-title">西村散步 · 景福宫旁的安静社区</div>
+        <div class="tl-desc">从土俗村步行进入西村（Seochon）。传统韩屋+小巷+宫墙边的零星樱花。推荐 Apostrophe 咖啡馆 -- 窗外正对一棵大樱花树。比北村游客少，更像真实的首尔生活。</div>
+        <span class="tl-tag photo">安静社区</span>
+        <span class="tl-tag cherry">小巷樱花</span>
+      </div>
+      <div class="tl-item move">
+        <div class="tl-time">14:30</div>
+        <div class="tl-title">打车 → 南山缆车站（约15分钟）</div>
+        <div class="tl-desc"></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">15:00 - 16:00</div>
+        <div class="tl-title">南山步行上山 · 沿途樱花隧道</div>
+        <div class="tl-desc">工作日排队短，但推荐步行上山（20-30分钟）。沿途两侧樱花绽放，比坐缆车一闪而过更有体验感。走累了随时坐下来拍照休息。</div>
+        <span class="tl-tag cherry">登山赏樱</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">16:00 - 18:30</div>
+        <div class="tl-title">N首尔塔 · 等日落+城市切换夜景</div>
+        <div class="tl-desc">登顶N首尔塔看整个首尔被粉色点缀。关键是提前上来等日落 -- 从白天切换到万家灯火的那几分钟，极其浪漫。买杯咖啡在展望台坐着等，不用急。</div>
+        <span class="tl-tag cherry">登山赏樱</span>
+        <span class="tl-tag photo">城市全景</span>
+        <span class="tl-tag night">日落</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">19:00 - 19:45</div>
+        <div class="tl-title">明洞饺子 · 米其林必比登60年老店</div>
+        <div class="tl-desc">南山下来步行到明洞。1966年开业，菜单只有4样不用纠结 -- 蒜香泡菜刀切面(8,000韩元≈40元)+手工蒸饺(10,000韩元≈50元)各来一份。面条手切汤头清鲜。翻台极快不用久等。</div>
+        <span class="tl-tag eat">晚餐 · 必比登 · 8,000韩元≈40元</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">20:30 - 22:00</div>
+        <div class="tl-title">钟路帐篷摊 · 最地道的首尔夜</div>
+        <div class="tl-desc">从明洞坐地铁一站到钟路3街。街边帐篷小吃摊，坐在塑料凳上吃炒年糕、鱼饼汤、血肠，配一瓶烧酒。不需要会韩语，指着菜点就行。这是最真实的首尔夜生活 -- 不在高楼里，在街边帐篷下。</div>
+        <span class="tl-tag night">帐篷摊体验</span>
+        <span class="tl-tag eat">烧酒+小吃 · 10,000-20,000韩元≈50-100元</span>
+      </div>
+    </div>
+    <div class="day-tip">
+      <strong>避人潮：</strong>景福宫09:00开门第一批进最好，10:30以后旅行团来了就挤了。土俗村排队约30分钟但值得（11:30午高峰前去更快）。南山缆车工作日排队比周末短很多，也可以Klook买免排队票。钟路帐篷摊现金为主，记得带零钱。
+    </div>
+  </div>
+
+  <!-- Day 5 (half day) -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num" style="background: linear-gradient(135deg, var(--gold-accent), #C49000);">
+        <span class="d-label">DAY</span><span class="d-number">5</span>
+      </div>
+      <div class="day-info">
+        <h3>告别日 · 高空早午餐+花瓣雨</h3>
+        <div class="day-date">4月10日 周四 · 下午离开</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">07:00 - 08:00</div>
+        <div class="tl-title">轮中路最后一次 · 花吹雪告别</div>
+        <div class="tl-desc">满开第4天，花瓣可能已开始飘落。清晨再走一遍樱花大道 -- 空中飘着花瓣，地面铺满粉色「花瓣毯」，这是满开后期才有的「花吹雪」，比满开更浪漫。早起最后享受一次住在旁边的特权。</div>
+        <span class="tl-tag cherry">花吹雪</span>
+        <span class="tl-tag photo">告别</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">08:30 - 10:00</div>
+        <div class="tl-title">Mariposa M29 · 29楼俯瞰樱花的早午餐</div>
+        <div class="tl-desc">Fairmont Ambassador Seoul 29楼。270度落地窗俯瞰汉江+汝矣岛整条樱花带。用一顿29楼的高空早午餐作为旅行的最后画面。午餐套餐4道菜130,000韩元(≈650元)。即使觉得贵，M29 Terrace Bar点一杯咖啡看风景也值。</div>
+        <span class="tl-tag eat">告别早午餐 · 高空景观</span>
+        <span class="tl-tag photo">270度全景</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">10:00 - 11:00</div>
+        <div class="tl-title">The Hyundai Seoul · 最后买伴手礼</div>
+        <div class="tl-desc">步行5分钟到The Hyundai，B1/B2食品区买韩国零食伴手礼。Layered司康打包几个带回去（微波炉加热也好吃）。</div>
+        <span class="tl-tag shop">伴手礼</span>
+      </div>
+      <div class="tl-item move">
+        <div class="tl-time">11:30</div>
+        <div class="tl-title">出发去机场</div>
+        <div class="tl-desc">汝矣岛到仁川机场约1小时（Uber/Kakao T约65,000韩元≈325元），到金浦机场约30分钟（9号线直达）。建议提前2.5小时到机场。退税记得在机场办理。</div>
+      </div>
+    </div>
+    <div class="day-tip">
+      <strong>最后一天：</strong>Mariposa建议提前电话预订窗边位(+82-2-6388-5000)。如果M29太贵，The Hyundai 5楼空中花园也能看到樱花，吃个Layered司康同样是美好的收尾。蓬皮杜中心离酒店步行15分钟，前几天任何空闲时段都可以去。
+    </div>
+  </div>
+
+</section>
+
+
+<!-- Tips Section -->
+<section class="tips-section">
+  <div class="section-header">
+    <h2>实用小贴士</h2>
+    <div class="divider"></div>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-icon">🕐</div>
+      <h3>避人潮时间表</h3>
+      <p>5:30-7:00独享级 / 7:00-9:00极少 / 11:00-13:00上班族涌入避开 / 14:00-17:00最挤 / 21:00后庆典散场又安静了。你全程工作日已避开60%人潮。</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🌧</div>
+      <h3>下雨是宝不是灾</h3>
+      <p>雨天人少50-70%。湿花瓣颜色更饱和，积水形成樱花镜面。买透明雨伞(便利店5,000韩元≈25元)才看得到头顶。雨停后30分钟是黄金窗口。</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🧥</div>
+      <h3>穿着建议</h3>
+      <p>白天12-15度，夜间仅3-5度（5:30拂晓更冷！）。洋葱式穿衣+风衣必备。浅粉/白/薰衣草色衣服拍照最出片。防水外套比雨伞好用。</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🚇</div>
+      <h3>交通攻略</h3>
+      <p>地铁9号线「国会议事堂站」1/6号口最近。庆典期间人多可能被引导至当山站。买一张T-Money卡通行全城。</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">📸</div>
+      <h3>拍照技巧</h3>
+      <p>仰拍樱花隧道效果最佳。蓬皮杜中心高层可拍全景。石村湖的水面倒影是必拍机位。日落前一小时光线最柔和。</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🍜</div>
+      <h3>吃饭省钱</h3>
+      <p>韩国餐厅小菜(반찬)免费续加。水是自助的不用点。汤饭类可以把饭倒进汤里泡着吃。份量普遍偏大，两人可以先少点。</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">⚡</div>
+      <h3>省时妙招</h3>
+      <p>汉江游轮和热门餐厅务必提前预订。下载Naver Map（比Google Maps在韩国更准）。打车用Uber/Kakao T/K-RIDE。</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">💬</div>
+      <h3>点餐韩语</h3>
+      <p>这个给我 = igeo juseyo (이거 주세요)。两位 = du myeong-iyo。结账 = gyesan-iyo。好吃 = mashisseoyo! 指着菜单说igeo juseyo就够了。</p>
+    </div>
+  </div>
+  <a class="photo-credit" href="https://unsplash.com/@evgeniyapron" target="_blank">Photo: Evgeniya Pron / Unsplash</a>
+</section>
+
+<!-- Prep Hero -->
+<div class="prep-hero">
+  <div class="section-header">
+    <h2>行前准备清单</h2>
+    <div class="divider"></div>
+    <p>哪些需要提前预订、哪些App要提前下载、到了怎么办交通卡</p>
+  </div>
+  <a class="photo-credit" href="https://unsplash.com/@robsonhmorgan" target="_blank">Photo: Robson H. Morgan / Unsplash</a>
+</div>
+
+<!-- Preparation Checklist -->
+<section class="prep-section">
+
+  <div class="prep-timeline">
+    <!-- Phase 1: 3 months ahead -->
+    <div class="prep-phase">
+      <div class="prep-phase-title">出发前3个月（1月）</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon book">M</div>
+            <div class="prep-card-title">Mosu Seoul 米其林二星 -- 极难订位</div>
+          </div>
+          <div class="prep-card-body">
+            唯一渠道：<strong>CatchTable Global</strong> App（支持英/中/日，不需要韩国手机号）<br>
+            每月15日上午10:00开放3个月后的预约 -- 4月的位子要 <strong>1月15日10:00</strong> 准时抢<br>
+            开放几分钟内就满，手速要快。晚餐 Tasting Course 约 420,000韩元/人（~2,100元）
+            <div class="prep-highlight">错过了？每天刷CatchTable看是否有退订空位</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 2: 2-4 weeks ahead -->
+    <div class="prep-phase">
+      <div class="prep-phase-title">出发前2-4周（3月中旬）</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon book">Z</div>
+            <div class="prep-card-title">Zero Complex 米其林一星</div>
+          </div>
+          <div class="prep-card-body">
+            同样用 <strong>CatchTable Global</strong> 预约，比Mosu好订一些<br>
+            午餐6道菜 75,000韩元(~375元) / 晚餐8道菜 130,000韩元(~650元)<br>
+            周日休息，电话：+82-2-532-0876
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon buy">C</div>
+            <div class="prep-card-title">汉江樱花游轮 -- 日落场最抢手</div>
+          </div>
+          <div class="prep-card-body">
+            运营公司：E-Land Cruise，从汝矣岛码头出发（离酒店步行5分钟）<br>
+            在 <strong>WAUG</strong> 或 <strong>Klook</strong> 购票，购买后通过短信选日期<br>
+            日间 15,000韩元(≈75元)起 / 日落Magic Hour 99,000~159,000韩元(≈500-800元)<br>
+            至少提前1天下午4点前完成日期预约，樱花季建议提前1-2周
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon buy">K</div>
+            <div class="prep-card-title">韩服租赁 -- 穿韩服免费进所有宫殿</div>
+          </div>
+          <div class="prep-card-body">
+            推荐在 <strong>Klook</strong> 预订景福宫附近的韩服店（Naye / Daehan / Cham）<br>
+            基础套餐 10,000-20,000韩元(≈50-100元)（含韩服+发型+饰品+花鞋+袜子+储物柜）<br>
+            标准4小时，可付费延长。穿韩服免费进入景福宫、昌德宫、昌庆宫等所有五大宫
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon buy">L</div>
+            <div class="prep-card-title">乐天世界门票 -- 外国人专享折扣</div>
+          </div>
+          <div class="prep-card-body">
+            正价 55,000韩元(≈275元)，<strong>Klook外国人专享价约28,000韩元(≈140元)</strong>（需护照）<br>
+            购买后获得PIN码，正门扫码入场。石村湖樱花节免费
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon buy">S</div>
+            <div class="prep-card-title">购买 eSIM -- 落地即上网</div>
+          </div>
+          <div class="prep-card-body">
+            推荐 <strong>Airalo</strong>（最稳定）或 <strong>aloSIM</strong>（最便宜），出发前买好激活<br>
+            5-7天 3-5GB 即可覆盖行程。如果需要韩国手机号，到仁川机场 LG U+ 柜台买实体卡<br>
+            前提：手机支持eSIM + 未锁运营商
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 3: 1 week ahead -->
+    <div class="prep-phase">
+      <div class="prep-phase-title">出发前1周</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon app">A</div>
+            <div class="prep-card-title">下载这些App（全部不需要韩国手机号）</div>
+          </div>
+          <div class="prep-card-body">
+            <div class="app-grid">
+              <div class="app-item">
+                <div class="app-item-name">Naver Map</div>
+                <div class="app-item-use">导航（必装！Google Maps在韩国不能导航）</div>
+              </div>
+              <div class="app-item">
+                <div class="app-item-name">Uber</div>
+                <div class="app-item-use">打车首选（外国人最方便，绑定已有账号即可）</div>
+              </div>
+              <div class="app-item">
+                <div class="app-item-name">Kakao T</div>
+                <div class="app-item-use">打车（提前注册，外国号审核需几天）</div>
+              </div>
+              <div class="app-item">
+                <div class="app-item-name">K-RIDE</div>
+                <div class="app-item-use">打车备选（专为外国人设计，英文界面）</div>
+              </div>
+              <div class="app-item">
+                <div class="app-item-name">CatchTable</div>
+                <div class="app-item-use">餐厅预约（搜"CATCH TABLE"下载Global版）</div>
+              </div>
+              <div class="app-item">
+                <div class="app-item-name">Ttareungi</div>
+                <div class="app-item-use">共享单车（搜"Seoul Public Bicycle"）</div>
+              </div>
+              <div class="app-item">
+                <div class="app-item-name">WAUG / Klook</div>
+                <div class="app-item-use">景点门票 & 活动预订</div>
+              </div>
+            </div>
+            <div class="prep-highlight">Uber在首尔可用，外国人最方便！Kakao T外国号码审核需几天，提前注册作备选</div>
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon info">$</div>
+            <div class="prep-card-title">准备韩元现金</div>
+          </div>
+          <div class="prep-card-body">
+            建议随身带 <strong>20-25万韩元（约1,000-1,250元人民币）</strong><br>
+            T-Money交通卡充值只收现金。便利店、小吃摊、传统市场多用现金。<br>
+            大型商场和餐厅可刷国际信用卡
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 4: Arrival -->
+    <div class="prep-phase">
+      <div class="prep-phase-title">到达首尔当天</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon info">T</div>
+            <div class="prep-card-title">仁川机场：买T-Money卡 + 充值</div>
+          </div>
+          <div class="prep-card-body">
+            到达大厅的 CU / GS25 / 7-Eleven 便利店购买，卡费 2,500韩元(≈12元)<br>
+            现金充值 10,000-20,000韩元(≈50-100元)，全程地铁巴士通用<br>
+            <strong>Apple Wallet 支持T-money</strong>，但充值仍需韩国卡，所以买实体卡最省事
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon info">E</div>
+            <div class="prep-card-title">激活eSIM + 确认游轮日期</div>
+          </div>
+          <div class="prep-card-body">
+            落地后激活提前购买的eSIM，确认汉江游轮的日期预约已完成<br>
+            打开Naver Map定位一下酒店，熟悉一下界面
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bike sharing -->
+    <div class="prep-phase">
+      <div class="prep-phase-title">到了直接用</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon info">B</div>
+            <div class="prep-card-title">共享单车 Ttareungi -- 外国人可用，超便宜</div>
+          </div>
+          <div class="prep-card-body">
+            App选"Foreigner"注册 -- 海外信用卡支付 -- 扫码骑走<br>
+            <strong>1日券 1,000韩元(≈5元)</strong> 骑1小时 / 2,000韩元(≈10元)骑2小时 / 全日5,000韩元(≈25元)<br>
+            汝矣岛汉江公园沿线站点密集，全首尔约45,000辆车。24小时运营
+            <div class="prep-highlight">不需要提前准备，到了打开App就能用</div>
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon info">N</div>
+            <div class="prep-card-title">南山缆车 -- 现场排队购票</div>
+          </div>
+          <div class="prep-card-body">
+            单程 12,000韩元(≈60元) / 往返 15,000韩元(≈75元)，运营 10:00-23:00<br>
+            Klook可买优惠票（部分有免排队权益），但主要还是现场买<br>
+            樱花季傍晚排队较长，预留30-60分钟。也可以选择步行上山（20-30分钟，沿途有樱花）
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Important notice -->
+  <div style="margin-top: 40px; padding: 20px 24px; background: linear-gradient(135deg, #FFF3E0, #FFF8E1); border-radius: 12px; border-left: 4px solid var(--gold-accent);">
+    <div style="font-weight: 700; color: var(--text-dark); margin-bottom: 8px; font-size: 15px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;vertical-align:-2px;margin-right:4px"><path d="M12 9v4m0 4h.01M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg>
+      关于蓬皮杜中心首尔馆
+    </div>
+    <div style="font-size: 13px; line-height: 1.8; color: var(--text-mid);">
+      原63大厦展望台和水族馆已于2024年6月关闭，改建为 <strong>Centre Pompidou Hanwha Seoul</strong>（蓬皮杜中心首尔分馆），预计2025年10月开馆。出发前请查询最新开放状态和票价。63大厦离酒店步行15分钟，高层仍可远眺汉江樱花全景。
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <p>
+    <span class="heart">🌸</span><br>
+    Made with love for Kizhu's Seoul trip<br>
+    2026年4月6日–10日 · 汝矣岛樱花之旅<br><br>
+    <span style="font-size: 11px; opacity: 0.6;">花期信息来自韩国气象厅 & Visit Korea 官方预报，实际花况可能因天气变化</span>
+  </p>
+</footer>
+
+<script>
+  // Create falling petals
+  const petalsContainer = document.getElementById('petals');
+  const petalColors = ['#F8B4C8', '#FDE8EF', '#F7A8C4', '#FFD4E5', '#FFECF2'];
+
+  function createPetal() {
+    const petal = document.createElement('div');
+    petal.className = 'petal';
+    petal.style.left = Math.random() * 100 + '%';
+    petal.style.animationDuration = (6 + Math.random() * 8) + 's';
+    petal.style.animationDelay = Math.random() * 5 + 's';
+    petal.style.width = (8 + Math.random() * 10) + 'px';
+    petal.style.height = petal.style.width;
+    petal.style.background = petalColors[Math.floor(Math.random() * petalColors.length)];
+    petal.style.opacity = 0.3 + Math.random() * 0.4;
+    petalsContainer.appendChild(petal);
+
+    // Remove after animation
+    setTimeout(() => petal.remove(), 16000);
+  }
+
+  // Initial petals
+  for (let i = 0; i < 15; i++) {
+    setTimeout(createPetal, i * 300);
+  }
+
+  // Continuous petals
+  setInterval(createPetal, 800);
+
+  // ===== Interactive Map =====
+  const map = L.map('cherry-map', { scrollWheelZoom: false, zoomControl: true }).setView([37.535, 126.945], 13);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 19
+  }).addTo(map);
+  map.on('click', () => map.scrollWheelZoom.enable());
+  map.on('mouseout', () => map.scrollWheelZoom.disable());
+
+  // SVG icons
+  const svgPin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+  const svgClock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>';
+  const svgWalk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="m10 22 2-7 3 3v6M14 13l-2-2-3 3-2 4"/></svg>';
+  const svgTrain = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16M12 3v8M8 19l-2 3M16 19l2 3"/><circle cx="8" cy="15" r="1" fill="currentColor"/><circle cx="16" cy="15" r="1" fill="currentColor"/></svg>';
+  const svgStar = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+  const svgNav = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+  const svgFood = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3"/></svg>';
+
+  function createIcon(color, label) {
+    return L.divIcon({
+      className: 'custom-marker',
+      html: `<div style="position:relative;width:32px;height:42px">
+        <svg width="32" height="42" viewBox="0 0 32 42"><path d="M16 0C7.2 0 0 7.2 0 16c0 11 16 26 16 26s16-15 16-26C32 7.2 24.8 0 16 0z" fill="${color}" stroke="white" stroke-width="2"/></svg>
+        <span style="position:absolute;top:6px;left:0;width:32px;text-align:center;font-size:12px;font-weight:700;color:white;line-height:20px">${label}</span>
+      </div>`,
+      iconSize: [32, 42], iconAnchor: [16, 42], popupAnchor: [0, -36]
+    });
+  }
+
+  // === SPOT DATA with full info ===
+  const HOTEL = { lat: 37.5283, lng: 126.9296 };
+  const spots = [
+    {
+      id: 'hotel', lat: HOTEL.lat, lng: HOTEL.lng,
+      name: '首尔万枫酒店', nameEn: 'Fairfield by Marriott Seoul Yeouido',
+      zone: 'hotel', num: 'H', tags: [],
+      desc: '你此行的住宿地，位于汝矣岛核心区域。步行10分钟内可达轮中路樱花大道、The Hyundai商场和汉江公园。',
+      dist: '', transit: '', hours: '',
+      tip: '',
+      link: 'https://maps.google.com/?q=Fairfield+by+Marriott+Seoul+Yeouido'
+    },
+    {
+      id: 's1', lat: 37.5323, lng: 126.9204,
+      name: '汝矣西路（轮中路）', nameEn: 'Yeouiseo-ro (Yunjung-ro) · 여의서로',
+      zone: 'walk', num: '1',
+      tags: ['核心必去', '庆典主会场'],
+      desc: '首尔最著名的樱花大道！国会议事堂后方1.7km步行道两侧，1,886棵大王樱花树形成壮观的「花隧道」。庆典期间有美食摊位、文化演出和夜间灯光秀。',
+      dist: '酒店步行约12分钟 · 1.1km',
+      transit: '沿汝矣岛大路向西走，到国会议事堂方向即是',
+      hours: '全天开放 / 庆典灯光秀 18:00-22:00',
+      tip: '建议清晨7-9点或晚上去，白天人山人海。1,886棵樱花树！',
+      link: 'https://maps.google.com/?q=37.5323,126.9204'
+    },
+    {
+      id: 's2', lat: 37.5267, lng: 126.9347,
+      name: '汝矣岛汉江公园', nameEn: 'Yeouido Hangang Park · 여의도한강공원',
+      zone: 'walk', num: '2',
+      tags: ['河景樱花', '野餐推荐'],
+      desc: '沿汉江河畔展开的大型公园，樱花与江景交相辉映。可以租自行车、铺野餐垫，还有街头美食摊。日落时分汉江上的樱花倒影极美。',
+      dist: '酒店步行约8分钟 · 0.6km',
+      transit: '出酒店往南走到汉江边即到',
+      hours: '24小时开放',
+      tip: '日落前1小时来最美。可租共享单车沿江骑行。CU便利店拉面+啤酒是韩国标配。',
+      link: 'https://maps.google.com/?q=37.5267,126.9347'
+    },
+    {
+      id: 's3', lat: 37.5220, lng: 126.9240,
+      name: '尹中路小径', nameEn: 'Yunjung-ro Trail → Saetgang · 윤중로 산책길',
+      zone: 'walk', num: '3',
+      tags: ['小众路线', '人少清净'],
+      desc: '从轮中路往鹭得江方向延伸的步行道，沿途樱花与汉江美景并存。清晨来几乎无人，是避开人潮的绝佳选择。秋天还是红叶名所。',
+      dist: '酒店步行约10分钟 · 0.9km',
+      transit: '从轮中路南端继续往南走即进入小径',
+      hours: '24小时开放',
+      tip: '当地人私藏路线。清晨6-8点来，你可能包场。适合慢慢散步拍照。',
+      link: 'https://maps.google.com/?q=37.5220,126.9240'
+    },
+    {
+      id: 's4', lat: 37.5172, lng: 126.9240,
+      name: '鹭得江生态公园', nameEn: 'Saetgang Ecological Park · 샛강생태공원',
+      zone: 'walk', num: '4',
+      tags: ['生态绿洲', '观鸟散步'],
+      desc: '韩国第一座生态公园，位于汝矣岛南侧。湿地、木栈道和观鸟台，是闹市中的自然绿洲。樱花不算密集，但与湿地搭配别有韵味。',
+      dist: '酒店步行约15分钟 · 1.3km',
+      transit: '从尹中路小径继续南走，或从鹭得江站(9号线)2号口',
+      hours: '24小时开放',
+      tip: '适合下午散步。可以和尹中路小径串成一条路线，一路走过去。',
+      link: 'https://maps.google.com/?q=37.5172,126.9240'
+    },
+    {
+      id: 's5', lat: 37.5198, lng: 126.9401,
+      name: '蓬皮杜中心首尔馆', nameEn: 'Centre Pompidou Seoul · 63빌딩 내',
+      zone: 'walk', num: '5',
+      tags: ['当代艺术', '汝矣岛地标'],
+      desc: '原63大厦展望台已关闭，2025年10月改建为蓬皮杜中心首尔分馆（Centre Pompidou Hanwha Seoul）。法国蓬皮杜的首个亚洲分馆，当代艺术展览+高层景观，赏樱之余来一场艺术洗礼。',
+      dist: '酒店步行约15分钟 · 1.3km',
+      transit: '汝矣渡口站(5号线)4号口出，或从酒店沿汉江边往东走',
+      hours: '预计 10:00-20:00 / 需购票（出发前查最新信息）',
+      tip: '2025年10月开馆，出发前在官网确认开放状态和票价。高层仍可远眺汉江樱花。',
+      link: 'https://maps.google.com/?q=37.5198,126.9401'
+    },
+    {
+      id: 's6', lat: 37.5105, lng: 127.1041,
+      name: '石村湖', nameEn: 'Seokchon Lake · 석촌호수',
+      zone: 'metro', num: '6',
+      tags: ['浪漫湖景', '乐天塔背景'],
+      desc: '双子湖被上千棵樱花树环绕，湖面映照着乐天世界塔与粉色花瓣。黄昏时分最为梦幻。周围就是乐天世界、乐天水族馆，适合安排半天行程。',
+      dist: '酒店出发约50分钟',
+      transit: '9号线汝矣岛站 → 奉恩寺站换乘2号线 → 蚕室站10号口出',
+      hours: '24小时开放',
+      tip: '黄昏最美。可以安排乐天世界+石村湖半天行程。水面樱花倒影是必拍机位。',
+      link: 'https://maps.google.com/?q=37.5105,127.1041'
+    },
+    {
+      id: 's7', lat: 37.5512, lng: 126.9882,
+      name: '南山公园 · N首尔塔', nameEn: 'Namsan Park · N Seoul Tower · 남산공원',
+      zone: 'metro', num: '7',
+      tags: ['登山赏樱', '全景视角'],
+      desc: '沿登山步道两侧樱花绽放，登顶N首尔塔可俯瞰被粉色点缀的城市全景。夜晚塔身亮灯配合花灯，浪漫指数拉满。',
+      dist: '酒店出发约25分钟',
+      transit: '5号线汝矣渡口站 → 忠正路换1号线 → 明洞站3号口，步行上山或搭缆车',
+      hours: '南山缆车 10:30-22:30 / N塔 10:00-23:00',
+      tip: '可搭缆车上+徒步下。日落前上去最好，能看到城市从白天变夜景。',
+      link: 'https://maps.google.com/?q=37.5512,126.9882'
+    },
+    {
+      id: 's8', lat: 37.5796, lng: 126.9770,
+      name: '景福宫', nameEn: 'Gyeongbokgung Palace · 경복궁',
+      zone: 'metro', num: '8',
+      tags: ['古宫樱花', '韩服体验'],
+      desc: '朝鲜王朝正宫，粉白樱花与传统宫殿建筑的搭配极具韩式美感。穿韩服可免门票入场！周二闭馆，请注意安排。',
+      dist: '酒店出发约30分钟',
+      transit: '5号线汝矣渡口站 → 钟路3街换3号线 → 景福宫站5号口出',
+      hours: '9:00-17:00 / 周二闭馆!',
+      tip: '穿韩服免票！4月7日是周二不要安排这里。附近有很多韩服租赁店。',
+      link: 'https://maps.google.com/?q=37.5796,126.9770'
+    },
+    {
+      id: 's9', lat: 37.4768, lng: 126.8768,
+      name: '安养川樱花步道', nameEn: 'Anyangcheon Cherry Blossom Walk · 안양천 벚꽃길',
+      zone: 'metro', num: '9',
+      tags: ['隐藏宝藏', '骑行推荐'],
+      desc: '一条沿安养川延伸数公里的樱花步道，本地人的私藏散步路线。可以租首尔共享单车 Ttareungi 骑行，两岸樱花隧道壮观，游客极少。',
+      dist: '酒店出发约35分钟',
+      transit: '1号线至衿川区厅站附近，或骑共享单车沿汉江→安养川',
+      hours: '全天开放',
+      tip: '适合骑行。用Ttareungi共享单车app，沿汉江自行车道可以直接骑到这里。',
+      link: 'https://maps.google.com/?q=37.4768,126.8768'
+    },
+    {
+      id: 'b1', lat: 37.5260, lng: 126.9280,
+      name: '汉江樱花游轮', nameEn: 'Han River Cherry Blossom Cruise',
+      zone: 'bonus', num: 'A',
+      tags: ['水上赏樱', '日落航线'],
+      desc: '从汝矣岛码头出发，在汉江上远眺两岸樱花。日落时分的「Magic Hour」航线最受欢迎，粉色晚霞配合樱花是绝美画面。',
+      dist: '酒店步行约5分钟 · 0.4km',
+      transit: '出酒店往南走到汉江公园码头',
+      hours: '航班时间查WAUG或Klook',
+      tip: '务必提前在WAUG或Klook预订，日落场次(17:00-18:00)最抢手。',
+      link: 'https://maps.google.com/?q=37.5260,126.9280'
+    },
+    {
+      id: 'b2', lat: 37.5254, lng: 126.9254,
+      name: 'The Hyundai Seoul', nameEn: '더현대 서울 · 购物+赏花起点',
+      zone: 'bonus', num: 'B',
+      tags: ['美食购物', '赏花据点'],
+      desc: '就在庆典会场旁边的大型商场。先在这里吃个Brunch补充能量，再沿轮中路赏花。五楼的空中花园本身就很出片，顶层还能远眺汉江。',
+      dist: '酒店步行约5分钟 · 0.5km',
+      transit: '汝矣岛站(5/9号线)直达，或从酒店步行',
+      hours: '10:30-20:00',
+      tip: '网红餐厅很多，周末要排队。5楼空中花园适合拍照。可以当赏花前的补给站。',
+      link: 'https://maps.google.com/?q=The+Hyundai+Seoul'
+    },
+    // ===== Hidden Cherry Blossom Spots =====
+    {
+      id: 'h1', lat: 37.5430, lng: 126.8990,
+      name: '仙游岛公园', nameEn: 'Seonyudo Park · 선유도공원',
+      zone: 'hidden', num: '10',
+      tags: ['汉江岛屿', '人少安静'],
+      desc: '汉江中央的岛屿公园，前身是净水厂，改造成生态公园后极具设计感。樱花季整座岛被粉色笼罩，从仙游桥走过去时远眺全岛是绝美画面。比汝矣岛安静太多。',
+      dist: '酒店出发约10分钟',
+      transit: '9号线仙游岛站下，或打车过仙游桥即到',
+      hours: '6:00-24:00',
+      tip: '工作日上午来几乎包场。从桥上拍全岛粉色覆盖的效果最震撼。',
+      link: 'https://maps.google.com/?q=Seonyudo+Park+Seoul'
+    },
+    {
+      id: 'h2', lat: 37.5430, lng: 126.9510,
+      name: '经义线林荫路·孔德段', nameEn: 'Gyeongui Line Forest · Gongdeok · 경의선숲길',
+      zone: 'hidden', num: '11',
+      tags: ['废弃铁路改造', '樱花下读书'],
+      desc: '废弃铁路改造的6.3km城市森林步道，孔德段最安静。两侧樱花树形成走廊，旁边有「经义线书街」可以借书在树下读。周末因商务区反而人少。',
+      dist: '酒店出发约8分钟打车',
+      transit: '打车过麻浦大桥，或5号线汝矣渡口→孔德站1号口',
+      hours: '24小时开放',
+      tip: '带本书或一杯咖啡，在樱花树下坐一下午。附近大兴站有Cafe Parkside屋顶可看樱花。',
+      link: 'https://maps.google.com/?q=37.5430,126.9510'
+    },
+    {
+      id: 'h3', lat: 37.5560, lng: 126.9080,
+      name: '望远洞樱花隧道', nameEn: 'Mangwon Huiujeong-ro · 망원동 희우정로',
+      zone: 'hidden', num: '12',
+      tags: ['本地秘境', '居民区隧道'],
+      desc: '藏在居民区里的樱花隧道，两侧同时盛开樱花和梅花。没有商业店铺，只有安静的住宅和散步的当地人。工作日几乎无人，是首尔中心最安静的赏樱地之一。',
+      dist: '酒店出发约15分钟打车',
+      transit: '打车最方便，或2号线合井站7号口步行10分钟',
+      hours: '24小时（住宅区请安静）',
+      tip: '纯粹的本地体验。去完可以顺路逛望远市场吃韩国小吃。',
+      link: 'https://maps.google.com/?q=37.5560,126.9080'
+    },
+    {
+      id: 'h4', lat: 37.5420, lng: 126.9120,
+      name: '马浦新光文化林', nameEn: 'Mapo Saebit Culture Forest · 마포새빛문화숲',
+      zone: 'hidden', num: '13',
+      tags: ['对望汝矣岛', '日落绝佳'],
+      desc: '旧当人里发电站改造的新公园，位于汉江对岸。从这里隔江对望汝矣岛，樱花+汉江+城市天际线一览无余。日落时分的景色被本地人称为「奇幻」。游客极少。',
+      dist: '酒店出发约10分钟打车',
+      transit: '打车过麻浦大桥，或6号线上水站4号口步行890m',
+      hours: '全天开放',
+      tip: '下午4-6点来拍日落最佳。和望远汉江公园通过步行桥相连，可以串联游览。',
+      link: 'https://maps.google.com/?q=37.5420,126.9120'
+    },
+    {
+      id: 'h5', lat: 37.5787, lng: 126.9948,
+      name: '昌庆宫', nameEn: 'Changgyeonggung Palace · 창경궁',
+      zone: 'hidden', num: '14',
+      tags: ['樱花最密古宫', '游客最少'],
+      desc: '五大古宫中游客最少但樱花最密的一座！日据时期大量种植樱花树，至今保留了极高密度的花海。和景福宫相比人流量小得多，拍照无需等位。',
+      dist: '酒店出发约30分钟',
+      transit: '5号线汝矣渡口→钟路3街换4号线→惠化站下',
+      hours: '9:00-18:00 / 周一闭馆',
+      tip: '比景福宫人少太多！穿韩服同样可免票。和旁边的昌德宫秘苑可以一起逛。',
+      link: 'https://maps.google.com/?q=37.5787,126.9948'
+    },
+    {
+      id: 'h6', lat: 37.4720, lng: 127.0380,
+      name: '良才川夜樱灯光', nameEn: 'Yangjaecheon Night Cherry Blossoms · 양재천',
+      zone: 'hidden', num: '15',
+      tags: ['夜间灯光秀', '艺术装置'],
+      desc: '330米长的樱花步道安装了90盏景观灯，夜间形成「星光樱花走廊」效果。每年还有不同的艺术装置。是首尔最棒的夜樱观赏地之一，但几乎没有外国游客知道。',
+      dist: '酒店出发约25分钟打车',
+      transit: '打车最方便，或地铁到良才市民之林站',
+      hours: '灯光开放至22:00',
+      tip: '晚上7-9点来最美。回程可以顺路看盘浦大桥月光彩虹喷泉（4月起运营）。',
+      link: 'https://maps.google.com/?q=37.4720,127.0380'
+    },
+    // ===== Food & Restaurants =====
+    {
+      id: 'f1', lat: 37.5270, lng: 126.9240,
+      name: '殷虎食堂', nameEn: 'Eunho Sikdang (1932) · 은호식당',
+      zone: 'food', num: 'F1',
+      tags: ['90年老店', '牛尾汤'],
+      desc: '1932年开业至今的四代传承牛尾汤专门店，被首尔市指定为「未来遗产」，连续10年蓝丝带认证。90年不变的炖煮工艺，汤头浓郁醇厚。',
+      dist: '酒店步行约7分钟',
+      transit: '出酒店往汝矣岛站方向走即到',
+      hours: '11:00-21:00',
+      tip: '必点牛尾汤(Kkoligomtang) 22,000韩元(≈110元)。中午12点前去避开排队。',
+      link: 'https://maps.google.com/?q=37.5270,126.9240'
+    },
+    {
+      id: 'f2', lat: 37.5250, lng: 126.9218,
+      name: '能洞芹菜 汝矣岛店', nameEn: 'Neungdong Minari · 능동미나리',
+      zone: 'food', num: 'F2',
+      tags: ['米其林必比登', '牛骨汤'],
+      desc: '2025米其林必比登推荐。招牌芹菜牛骨汤用大量新鲜水芹提味，清爽不腻。生牛肉拌饭也是一绝。本店在汉南，汝矣岛分店同一水准。',
+      dist: '酒店步行约10分钟',
+      transit: '汝矣岛站5号口附近',
+      hours: '11:00-22:00',
+      tip: '必点芹菜牛骨汤(15,000韩元≈75元) + 生牛肉拌饭(15,000韩元≈75元)。性价比极高的米其林。',
+      link: 'https://maps.google.com/?q=37.5250,126.9218'
+    },
+    {
+      id: 'f3', lat: 37.5268, lng: 126.9279,
+      name: 'Hao\'Sum 港式点心', nameEn: 'Hao\'Sum · 호우섬 (The Hyundai B1)',
+      zone: 'food', num: 'F3',
+      tags: ['The Hyundai', '港式点心'],
+      desc: 'The Hyundai Seoul地下一层最火的店，永远在排队。正宗港式点心+煲仔饭+港式奶茶。每天限量供应，下午去可能卖完。',
+      dist: '酒店步行约5分钟',
+      transit: 'The Hyundai Seoul B1层',
+      hours: '10:30-20:00（跟商场同步）',
+      tip: '必点煲仔饭(Bochaipen)和虾饺。工作日11点去排队最短。周末至少等40分钟。',
+      link: 'https://maps.google.com/?q=The+Hyundai+Seoul'
+    },
+    {
+      id: 'f4', lat: 37.5268, lng: 126.9275,
+      name: 'Layered 司康专门店', nameEn: 'Layered · 레이어드 (The Hyundai B1)',
+      zone: 'food', num: 'F4',
+      tags: ['The Hyundai', '首尔最佳司康'],
+      desc: '全首尔最火的司康店，每天下午就卖光。酥脆外壳+湿润内芯的完美平衡。抹茶、伯爵茶、原味都是经典款。',
+      dist: '酒店步行约5分钟',
+      transit: 'The Hyundai Seoul B1层',
+      hours: '10:30起售，卖完即止',
+      tip: '上午去！下午大概率卖完。一次多买几个，第二天微波炉加热也很好吃。',
+      link: 'https://maps.google.com/?q=The+Hyundai+Seoul'
+    },
+    {
+      id: 'f5', lat: 37.5495, lng: 126.9135,
+      name: '美笔潭 手工饺子', nameEn: 'Mipildam · 미필담',
+      zone: 'food', num: 'F5',
+      tags: ['米其林必比登2025新', '北韩饺子汤'],
+      desc: '2025年新入选米其林必比登。黄海道奶奶的北韩式手工饺子汤，皮薄馅大汤鲜。杨地温饭和水肉也很出色。每周只开四天，常常排队。',
+      dist: '酒店出发约15分钟',
+      transit: '2号线合井站7号口，步行8分钟',
+      hours: '周三-周六 11:30-20:30（午休14:30-17:30）',
+      tip: '必点手工饺子汤(12,000韩元≈60元)。只开周三到周六！11:30开门前到最保险。',
+      link: 'https://maps.google.com/?q=37.5495,126.9135'
+    },
+    {
+      id: 'f6', lat: 37.5600, lng: 126.9230,
+      name: '西村拉面', nameEn: 'Nishimuramen · 니시무라멘',
+      zone: 'food', num: 'F6',
+      tags: ['米其林必比登2025新', '福冈拉面大师'],
+      desc: '2025年新入选米其林必比登。来自福冈的米其林一星主厨Nishimura Takahito开的拉面店。招牌�的�的白汤拉面浓厚鲜美，吃完要点石锅饭浇剩余汤底当烩饭吃。',
+      dist: '酒店出发约18分钟',
+      transit: '2号线弘大入口站或经义线林荫路延南洞方向',
+      hours: '11:30-21:00',
+      tip: '必点介白汤拉面(12,000韩元≈60元) + 石锅饭(sotbap)配荷兰芝士，把剩余汤底浇进去当烩饭。',
+      link: 'https://maps.google.com/?q=37.5600,126.9230'
+    },
+    {
+      id: 'f7', lat: 37.5340, lng: 126.9970,
+      name: 'Mosu Seoul', nameEn: 'Mosu Seoul · 모수 서울',
+      zone: 'food', num: 'F7',
+      tags: ['米其林二星', '当代韩料顶级'],
+      desc: '首尔最炙手可热的米其林二星餐厅，主厨安成宰以当代手法重新诠释韩国食材。只做晚餐套餐，需在CatchTable提前预约，极难订位。',
+      dist: '酒店出发约20分钟打车',
+      transit: '打车到梨泰院 / 6号线梨泰院站',
+      hours: '周二-周六 18:00-22:00',
+      tip: '人均约420,000韩元（约2200人民币）。提前2-4周在CatchTable抢位。值得一试的顶级体验。',
+      link: 'https://maps.google.com/?q=37.5340,126.9970'
+    },
+    {
+      id: 'f8', lat: 37.5225, lng: 126.9890,
+      name: 'Zero Complex', nameEn: 'Zero Complex · 제로컴플렉스',
+      zone: 'food', num: 'F8',
+      tags: ['米其林一星', '当代法餐'],
+      desc: '2025年新获米其林一星的当代法餐厅，主厨李忠厚用法式技巧处理韩国本地食材。自然酒配餐是亮点。环境精致但不拘束。',
+      dist: '酒店出发约18分钟打车',
+      transit: '打车到龙山 / 靠近龙山家族公园',
+      hours: '周二-周日 12:00-23:30（午休15:30-18:00）',
+      tip: '午餐190,000韩元(≈950元)/晚餐270,000韩元(≈1,350元)。比Mosu好订一些。自然酒配餐非常推荐。',
+      link: 'https://maps.google.com/?q=37.5225,126.9890'
+    },
+    // ===== Rooftop & Special Experiences =====
+    {
+      id: 'f19', lat: 37.5260, lng: 126.9270,
+      name: 'VVERTIGO 屋顶酒吧', nameEn: 'VVERTIGO · Conrad Seoul 9F',
+      zone: 'bonus', num: 'C',
+      tags: ['屋顶酒吧', '高空赏樱'],
+      desc: 'Conrad Seoul 9楼露台酒吧，被商务区建筑环绕。春季可从高处俯瞰街道樱花和汝矣岛夜景，和地面赏樱是完全不同的体验维度。',
+      dist: '酒店步行约5分钟',
+      transit: '就在酒店附近，步行即到',
+      hours: '预计 17:00-24:00',
+      tip: '电话预订 +82-2-6137-7000。葡萄酒70,000-80,000韩元(≈350-400元)/瓶。傍晚去看日落+夜景切换最佳。',
+      link: 'https://maps.google.com/?q=Conrad+Seoul'
+    },
+    {
+      id: 'f20', lat: 37.5255, lng: 126.9265,
+      name: 'Mariposa M29 高空餐厅', nameEn: 'Mariposa · Fairmont Ambassador 29F',
+      zone: 'bonus', num: 'D',
+      tags: ['29楼全景', '告别早午餐'],
+      desc: 'Fairmont Ambassador Seoul 29楼，270度落地窗俯瞰汉江+汝矣岛整条樱花隧道。M29 Terrace Bar在露台可以边喝酒边从最高处俯瞰樱花。旅行最后一天的完美收尾。',
+      dist: '酒店步行约8分钟',
+      transit: '汝矣岛站附近',
+      hours: '午餐/晚餐/Bar',
+      tip: '午餐4道菜130,000韩元(≈650元)。预订窗边位 +82-2-6388-5000。嫌贵就去M29 Bar点杯咖啡看风景也值。',
+      link: 'https://maps.google.com/?q=Fairmont+Ambassador+Seoul'
+    },
+    // ===== Affordable / Walk-in Restaurants =====
+    {
+      id: 'f9', lat: 37.5270, lng: 126.9260,
+      name: '和睦血肠汤饭', nameEn: '화목순대국 · Hwamok Sundaeguk',
+      zone: 'food', num: 'F9',
+      tags: ['汝矣岛', '早餐宵夜皆可'],
+      desc: '猪骨浓汤+血肠+猪肉，韩国人的万能安慰食物。汤底浓郁醇厚，自助调味台有虾酱、辣椒粉可自由加。早餐或深夜宵夜都适合。',
+      dist: '酒店步行约7分钟',
+      transit: '汝矣岛站附近',
+      hours: '全天营业',
+      tip: '人均9,000-12,000韩元（~45-60元）。不用预约，随到随吃。',
+      link: 'https://maps.google.com/?q=37.5270,126.9260'
+    },
+    {
+      id: 'f10', lat: 37.5280, lng: 126.9310,
+      name: '金三宝 泡菜锅', nameEn: '김삼보 · Gim Sambo',
+      zone: 'food', num: 'F10',
+      tags: ['汝矣岛', '上班族最爱'],
+      desc: '泡菜五花肉锅专门店，泡菜用料扎实，猪肉厚切。汝矣岛上班族的comfort food，米饭无限续加。',
+      dist: '酒店步行约5分钟',
+      transit: '汝矣岛站附近',
+      hours: '11:00-21:00',
+      tip: '人均8,000-12,000韩元（~40-60元）。午饭高峰避开12:00-13:00。',
+      link: 'https://maps.google.com/?q=37.5280,126.9310'
+    },
+    {
+      id: 'f11', lat: 37.5490, lng: 126.9140,
+      name: '合井屋 牛骨汤', nameEn: '합정옥 · Hapjeongok',
+      zone: 'food', num: 'F11',
+      tags: ['米其林必比登', '每日限量100份'],
+      desc: '米其林Bib Gourmand推荐。牛骨浓汤+嫩牛肉片+泡饭，汤炖了几十小时，不用额外调味就很好喝。每天限量约100份。',
+      dist: '酒店出发约8分钟打车',
+      transit: '合井站附近',
+      hours: '约11:00-售罄为止',
+      tip: '人均12,000-15,000韩元(≈60-75元)。上午11点前到最保险，限量卖完就关！',
+      link: 'https://maps.google.com/?q=37.5490,126.9140'
+    },
+    {
+      id: 'f12', lat: 37.5555, lng: 126.9095,
+      name: '望远市场', nameEn: '망원시장 · Mangwon Market',
+      zone: 'food', num: 'F12',
+      tags: ['传统市场', '边走边吃'],
+      desc: '比南大门更有烟火气的本地人市场。必吃：甜辣炸鸡块(5,000韩元≈25元)、红糖糯米饼(2,000韩元≈10元)、可乐饼(2,000韩元≈10元)、手工刀切面(7,000韩元≈35元)。',
+      dist: '酒店出发约15分钟打车',
+      transit: '6号线望远站2号出口步行5分钟',
+      hours: '10:00-21:00',
+      tip: '上午10-12点食材新鲜人少，傍晚17-20点小吃摊最热闹。人均5,000-15,000韩元(≈25-75元)。',
+      link: 'https://maps.google.com/?q=Mangwon+Market+Seoul'
+    },
+    {
+      id: 'f13', lat: 37.5485, lng: 126.9170,
+      name: '麻浦炭火烤肉巷', nameEn: '마포숯불갈비 · Mapo BBQ Alley',
+      zone: 'food', num: 'F13',
+      tags: ['韩式BBQ', '炭火猪排骨'],
+      desc: '有名的"麻浦烤肉一条街"，多家20年以上老店。坚持用炭火烤制猪排骨，秘制酱料腌肉烟熏香气十足。韩国明星杀青后常来庆祝。',
+      dist: '酒店出发约10分钟打车',
+      transit: '孔德站附近',
+      hours: '部分店铺24小时',
+      tip: '人均15,000-28,000韩元(≈75-140元)。点猪横膈膜(갈매기살)+大酱汤是经典搭配。晚餐去氛围最好。',
+      link: 'https://maps.google.com/?q=37.5485,126.9170'
+    },
+    {
+      id: 'f14', lat: 37.5790, lng: 126.9740,
+      name: '土俗村参鸡汤', nameEn: '토속촌삼계탕 · Tosokchon',
+      zone: 'food', num: 'F14',
+      tags: ['景福宫旁', '前总统常去'],
+      desc: '景福宫旁边最有名的参鸡汤店。整只嫩鸡塞满糯米和人参，汤头滋补鲜美。前总统卢武铉常去的店，Google 4.2+高分。',
+      dist: '景福宫站2号出口步行5分钟',
+      transit: '3号线景福宫站2号出口',
+      hours: '10:00-22:00',
+      tip: '人均15,000-23,000韩元(≈75-115元)。排队约30分钟但值得。基础款15,000韩元(≈75元)最划算，配绿豆饼一起吃。',
+      link: 'https://maps.google.com/?q=Tosokchon+Samgyetang+Seoul'
+    },
+    {
+      id: 'f15', lat: 37.5780, lng: 126.9850,
+      name: '三清洞手擀面疙瘩', nameEn: '삼청동수제비 · Samcheongdong Sujebi',
+      zone: 'food', num: 'F15',
+      tags: ['三清洞', '9,000韩元≈45元'],
+      desc: '南瓜蛤蜊面疙瘩汤，面片手撕，汤底鲜甜。菜单只有几样——面疙瘩汤+葱饼，简单但味道惊艳。逛完景福宫/三清洞散步过来吃。',
+      dist: '景福宫步行约10分钟',
+      transit: '三清路101-1号',
+      hours: '11:00-20:00',
+      tip: '人均9,000-12,000韩元（~45-60元）。菜单简单不用纠结，面疙瘩+葱饼必点。',
+      link: 'https://maps.google.com/?q=삼청동수제비+Seoul'
+    },
+    {
+      id: 'f16', lat: 37.5700, lng: 127.0100,
+      name: '广藏市场', nameEn: '광장시장 · Gwangjang Market',
+      zone: 'food', num: 'F16',
+      tags: ['百年市场', '绿豆饼+麻药紫菜卷'],
+      desc: '1905年开业的韩国第一个常设市场。必吃：绿豆煎饼(5,000韩元≈25元)、麻药紫菜卷(3,000韩元≈15元)、生拌牛肉(15,000韩元≈75元)、辣炒年糕(4,000韩元≈20元)。坐在摊位吧台前吃最有氛围。',
+      dist: '酒店出发约30分钟',
+      transit: '1号线钟路5街站 / 2号线乙支路4街站',
+      hours: '9:00-23:00（各摊位不同）',
+      tip: '工作日下午人最少。推荐"顺姬家"一站吃齐绿豆饼+牛肉+紫菜卷。绿豆饼要趁热吃！',
+      link: 'https://maps.google.com/?q=Gwangjang+Market+Seoul'
+    },
+    {
+      id: 'f17', lat: 37.5610, lng: 126.9865,
+      name: '明洞饺子', nameEn: '명동교자 · Myeongdong Kyoja',
+      zone: 'food', num: 'F17',
+      tags: ['米其林必比登', '60年老店'],
+      desc: '1966年开业，米其林Bib Gourmand推荐。蒜香泡菜刀切面+手工蒸饺，菜单只有4样不用纠结。面条手切，汤头清鲜层次丰富。翻台极快。',
+      dist: '明洞核心区',
+      transit: '4号线明洞站附近',
+      hours: '10:30-21:30',
+      tip: '人均8,000-10,000韩元（~40-50元）！刀切面+饺子各一份就对了。排队快翻台也快。',
+      link: 'https://maps.google.com/?q=Myeongdong+Kyoja+Seoul'
+    },
+    {
+      id: 'f18', lat: 37.5710, lng: 126.9920,
+      name: '钟路帐篷摊夜市', nameEn: '종로3가 포장마차 · Jongno Pojangmacha',
+      zone: 'food', num: 'F18',
+      tags: ['夜间体验', '烧酒+小吃'],
+      desc: '钟路3街的街边帐篷小吃摊，最地道的首尔夜生活体验。坐塑料凳吃炒年糕、鱼饼汤、血肠、煎饼，配一瓶烧酒。不需要会韩语，指着菜点就行。',
+      dist: '酒店出发约25分钟',
+      transit: '地铁钟路3街站附近',
+      hours: '20:00以后最热闹',
+      tip: '人均10,000-20,000韩元(≈50-100元，含酒)。晚上8点后去最有氛围。现金为主。',
+      link: 'https://maps.google.com/?q=37.5710,126.9920'
+    }
+  ];
+
+  const colorMap = { hotel: '#4CAF50', walk: '#E8729A', metro: '#2C3E6B', bonus: '#D4A853', hidden: '#2E7D32', food: '#E65100' };
+
+  // Create markers
+  const markerMap = {};
+  spots.forEach(spot => {
+    const marker = L.marker([spot.lat, spot.lng], { icon: createIcon(colorMap[spot.zone], spot.num) })
+      .addTo(map)
+      .bindPopup(`<div class="popup-inner">
+        <div class="popup-zone ${spot.zone}">${{hotel:'你的酒店',walk:'步行圈',metro:'地铁圈',hidden:'小众秘境',food:'美食地图',bonus:'特别推荐'}[spot.zone]}</div>
+        <div class="popup-name">${spot.name}</div>
+        ${spot.dist ? `<div class="popup-dist">${spot.dist}</div>` : ''}
+        <div class="popup-desc">${spot.desc.slice(0,60)}...</div>
+        <a class="popup-nav" href="${spot.link}" target="_blank">Google Maps 导航 &#8594;</a>
+      </div>`);
+    markerMap[spot.id] = marker;
+  });
+  map.fitBounds(L.featureGroup(Object.values(markerMap)).getBounds().pad(0.08));
+
+  // ===== Build Left Panel =====
+  const panel = document.getElementById('map-panel');
+  let activeEl = null;
+
+  function selectSpot(spotId, el) {
+    if (activeEl) activeEl.classList.remove('active');
+    el.classList.add('active');
+    activeEl = el;
+    const spot = spots.find(s => s.id === spotId);
+    map.flyTo([spot.lat, spot.lng], spot.zone === 'metro' ? 14 : 16, { duration: 0.6 });
+    setTimeout(() => markerMap[spotId].openPopup(), 350);
+  }
+
+  // Hotel card at top
+  const hotelSpot = spots[0];
+  const hotelEl = document.createElement('div');
+  hotelEl.className = 'panel-hotel';
+  hotelEl.innerHTML = `
+    <div class="panel-hotel-icon"><svg viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
+    <div class="panel-hotel-info">
+      <div class="panel-hotel-label">YOUR HOTEL</div>
+      <div class="panel-hotel-name">${hotelSpot.name}</div>
+      <div class="panel-hotel-sub">${hotelSpot.nameEn}</div>
+    </div>`;
+  hotelEl.onclick = () => selectSpot('hotel', hotelEl);
+  panel.appendChild(hotelEl);
+
+  // Zone groups
+  const zones = [
+    { key: 'walk', label: '步行圈 · 酒店步行15分钟内', color: '#E8729A' },
+    { key: 'metro', label: '地铁圈 · 经典赏樱', color: '#2C3E6B' },
+    { key: 'hidden', label: '小众秘境 · 本地人私藏', color: '#2E7D32' },
+    { key: 'food', label: '美食地图 · 米其林&名店', color: '#E65100' },
+    { key: 'bonus', label: '特别推荐体验', color: '#D4A853' }
+  ];
+
+  zones.forEach(zone => {
+    const zoneSpots = spots.filter(s => s.zone === zone.key);
+    if (!zoneSpots.length) return;
+
+    const titleEl = document.createElement('div');
+    titleEl.className = 'panel-zone-title';
+    titleEl.innerHTML = `<i class="zone-dot" style="background:${zone.color}"></i> ${zone.label}`;
+    panel.appendChild(titleEl);
+
+    zoneSpots.forEach(spot => {
+      const el = document.createElement('div');
+      el.className = 'panel-card';
+      const isWalk = spot.zone === 'walk' || spot.dist.includes('步行');
+      el.innerHTML = `
+        <div class="panel-card-head">
+          <div class="panel-card-num ${spot.zone}">${spot.num}</div>
+          <div>
+            <div class="panel-card-title">${spot.name}</div>
+            <div class="panel-card-title-en">${spot.nameEn}</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          ${spot.tags.map(t => `<span class="panel-card-tag ${spot.zone}">${t}</span>`).join('')}
+        </div>
+        <div class="panel-card-desc">${spot.desc}</div>
+        <div class="panel-card-route">
+          <div class="route-item">
+            ${isWalk ? svgWalk : svgTrain}
+            <strong>${spot.dist}</strong>
+          </div>
+          <div class="route-item">
+            ${svgPin}
+            <span class="route-label">${spot.transit}</span>
+          </div>
+        </div>
+        <div class="panel-card-meta">
+          ${spot.hours ? `<span class="meta-item">${svgClock} ${spot.hours}</span>` : ''}
+          ${spot.tip ? `<span class="meta-item">${svgStar} ${spot.tip}</span>` : ''}
+        </div>
+        <a class="panel-card-nav" href="${spot.link}" target="_blank">
+          Google Maps 导航 ${svgNav}
+        </a>`;
+      el.onclick = (e) => { if (!e.target.closest('a')) selectSpot(spot.id, el); };
+      panel.appendChild(el);
+    });
+  });
+
+  // Intersection Observer for fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.tip-card, .forecast-card, .day-block, .prep-phase').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1)';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>

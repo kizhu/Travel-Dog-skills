@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>美国红杉森林徒步攻略 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #A0522D;
+    --primary-deep: #6B2D0F;
+    --primary-light: #F5EDE6;
+    --accent: #C8884E;
+    --bg: #FAF6F2;
+    --text-dark: #2C1810;
+    --text-mid: #7A5C4A;
+    --night: #1A0E08;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  .petals-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1000;
+    overflow: hidden;
+  }
+
+  /* Fireflies */
+  .firefly {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: radial-gradient(circle, rgba(200,168,78,0.9) 0%, rgba(200,168,78,0) 70%);
+    border-radius: 50%;
+    filter: blur(0.5px);
+    animation: fireflyFloat ease-in-out infinite;
+  }
+
+  @keyframes fireflyFloat {
+    0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.2; }
+    25% { transform: translate(15px, -20px) scale(1.5); opacity: 0.8; }
+    50% { transform: translate(-10px, -35px) scale(1); opacity: 0.3; }
+    75% { transform: translate(20px, -15px) scale(1.8); opacity: 0.9; }
+  }
+
+  .photo-credit {
+    position: absolute;
+    bottom: 12px;
+    right: 16px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    z-index: 2;
+    text-decoration: none;
+  }
+  .photo-credit:hover { color: rgba(255,255,255,0.8); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: url('https://plus.unsplash.com/premium_photo-1744873785108-cfdb3e855b4f?w=1920&h=1080&fit=crop&q=80&auto=format') center/cover no-repeat;
+    padding: 40px 20px;
+    overflow: hidden;
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(245,237,230,0.8) 0%, rgba(250,246,242,0.85) 50%, rgba(255,255,255,0.92) 100%);
+    z-index: 1;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    left: -100px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(160,82,45,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 8s ease-in-out infinite;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px;
+    right: -80px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(200,168,78,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 10s ease-in-out infinite reverse;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(30px, -20px); }
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--primary-deep), var(--accent));
+    color: white;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    padding: 8px 24px;
+    border-radius: 30px;
+    margin-bottom: 32px;
+    position: relative;
+    z-index: 3;
+    animation: fadeUp 1s ease-out;
+  }
+
+  .hero-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--text-dark);
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.2s both;
+  }
+
+  .hero-title .highlight {
+    background: linear-gradient(135deg, var(--primary-deep) 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: clamp(16px, 2.5vw, 22px);
+    color: var(--text-mid);
+    margin-top: 20px;
+    font-weight: 300;
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.4s both;
+  }
+
+  .hero-date {
+    margin-top: 32px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.6s both;
+  }
+
+  .date-chip {
+    background: white;
+    border: 1.5px solid var(--primary);
+    padding: 10px 22px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--primary-deep);
+    box-shadow: 0 4px 20px rgba(160,82,45,0.1);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-mid);
+    font-size: 13px;
+    z-index: 2;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  .scroll-hint svg { width: 24px; height: 24px; stroke: var(--primary-deep); }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* FORECAST */
+  .forecast-banner {
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1759188534271-be7832eff679?w=1920&h=1080&fit=crop&q=80&auto=format') center 40% / cover no-repeat;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+  }
+  .forecast-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(26,14,8,0.82) 0%, rgba(107,45,15,0.7) 100%);
+    z-index: 0;
+  }
+  .forecast-banner > *:not(.photo-credit) { position: relative; z-index: 1; }
+
+  .forecast-banner h2 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(32px, 5vw, 44px);
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .forecast-banner p {
+    font-size: clamp(15px, 2vw, 18px);
+    opacity: 0.85;
+    max-width: 700px;
+    margin: 0 auto 48px;
+    line-height: 1.8;
+  }
+
+  .forecast-grid {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: nowrap;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .forecast-card {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 20px;
+    padding: 32px 40px;
+    backdrop-filter: blur(12px);
+    min-width: 180px;
+  }
+  .forecast-card .label { font-size: 13px; opacity: 0.7; letter-spacing: 1.5px; text-transform: uppercase; }
+  .forecast-card .value { font-family: 'Noto Serif SC', serif; font-size: clamp(26px, 3.5vw, 34px); font-weight: 700; margin-top: 10px; color: var(--primary); }
+  .forecast-card .note { font-size: 13px; opacity: 0.6; margin-top: 6px; }
+
+  /* Outfit Row */
+  .outfit-row {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    max-width: 740px; margin: 36px auto 0;
+  }
+  .outfit-card {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px; padding: 16px 20px; backdrop-filter: blur(10px);
+    flex: 1; min-width: 160px; max-width: 240px;
+  }
+  .outfit-card .outfit-icon { font-size: 11px; font-weight: 700; color: var(--primary); letter-spacing: 1px; margin-bottom: 6px; }
+  .outfit-card .outfit-text { font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.85); }
+
+  /* MAP SECTION */
+  .map-section-wrapper {
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1755299159552-e7d276b62897?w=1920&h=1080&fit=crop&q=80&auto=format') center 30% / cover no-repeat;
+  }
+  .map-section-wrapper::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(250,246,242,0.92) 0%, rgba(250,246,242,0.85) 50%, rgba(250,246,242,0.92) 100%);
+  }
+  .map-section-wrapper .map-section { position: relative; z-index: 1; }
+  .map-section {
+    min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+    padding: 60px 20px 40px; max-width: 1400px; margin: 0 auto;
+  }
+
+  .map-container {
+    display: flex; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.10); border: 1.5px solid rgba(160,82,45,0.3);
+    background: white; height: 85vh; min-height: 600px; max-height: 900px;
+  }
+
+  .map-panel {
+    width: 440px; min-width: 440px; overflow-y: auto;
+    border-right: 1px solid #E0D5CC; background: #FBF6F2;
+  }
+  .map-panel::-webkit-scrollbar { width: 5px; }
+  .map-panel::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+
+  .panel-zone-title {
+    font-size: 13px; font-weight: 700; padding: 16px 24px 10px; color: var(--text-dark);
+    background: #FBF6F2; position: sticky; top: 0; z-index: 2;
+    border-bottom: 1px solid #E0D5CC; display: flex; align-items: center; gap: 8px;
+  }
+  .panel-zone-title .zone-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .panel-card {
+    padding: 18px 24px; cursor: default; transition: all 0.2s;
+    border-bottom: 1px solid #E8DDD4; position: relative;
+  }
+  .panel-card:hover { background: #F0E8E0; }
+
+  .panel-card-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+  .panel-card-num {
+    width: 30px; height: 30px; min-width: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: white; margin-top: 1px;
+  }
+  .panel-card-num.walk { background: var(--primary-deep); }
+  .panel-card-num.metro { background: var(--accent); }
+  .panel-card-num.bonus { background: #0891B2; }
+  .panel-card-num.hidden { background: #2E7D32; }
+
+  .panel-card-title { font-family: 'Noto Serif SC', serif; font-size: 16px; font-weight: 700; color: var(--text-dark); line-height: 1.3; }
+  .panel-card-title-en { font-size: 11px; color: var(--text-mid); margin-top: 2px; font-weight: 400; }
+
+  .panel-card-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+  .panel-card-tag { font-size: 11px; padding: 3px 10px; border-radius: 12px; font-weight: 500; }
+  .panel-card-tag.walk { background: #F0E4D8; color: var(--primary-deep); }
+  .panel-card-tag.metro { background: #FDF5E6; color: #8B6508; }
+  .panel-card-tag.bonus { background: #E0F7FA; color: #0891B2; }
+  .panel-card-tag.hidden { background: #E8F5E8; color: #2E7D32; }
+
+  .panel-card-desc { font-size: 13px; line-height: 1.7; color: var(--text-mid); margin-bottom: 12px; }
+
+  .panel-card-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-mid); }
+  .panel-card-meta .meta-item { display: flex; align-items: center; gap: 4px; }
+  .panel-card-meta svg { width: 13px; height: 13px; flex-shrink: 0; opacity: 0.6; }
+
+  .map-wrapper { flex: 1; position: relative; }
+
+  @media (max-width: 900px) {
+    .map-container { flex-direction: column; height: auto; max-height: none; }
+    .map-panel { width: 100%; min-width: 100%; max-height: 50vh; border-right: none; border-bottom: 1px solid #E0D5CC; }
+    .map-wrapper { height: 400px; }
+  }
+
+  /* SECTION HEADER */
+  .section-header { text-align: center; margin-bottom: 40px; }
+  .section-header h2 { font-family: 'Noto Serif SC', serif; font-size: clamp(28px, 4vw, 40px); font-weight: 900; color: var(--text-dark); }
+  .section-header .divider { width: 60px; height: 3px; background: linear-gradient(90deg, var(--primary-deep), var(--accent)); margin: 16px auto; border-radius: 2px; }
+  .section-header p { color: var(--text-mid); font-size: 15px; max-width: 500px; margin: 0 auto; line-height: 1.7; }
+
+  /* ITINERARY HERO */
+  .itinerary-hero {
+    position: relative; min-height: 50vh; display: flex; align-items: center; justify-content: center;
+    background: url('https://images.unsplash.com/photo-1758438919146-f3f59a6d2544?w=1920&h=1080&fit=crop&q=80&auto=format') center 60% / cover no-repeat;
+    overflow: hidden;
+  }
+  .itinerary-hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(250,246,242,0.3) 0%, rgba(26,14,8,0.6) 60%, rgba(26,14,8,0.85) 100%);
+  }
+  .itinerary-hero .section-header { position: relative; z-index: 1; margin-bottom: 0; }
+  .itinerary-hero .section-header h2 { color: white; }
+  .itinerary-hero .section-header p { color: rgba(255,255,255,0.85); }
+  .itinerary-hero .section-header .divider { background: linear-gradient(90deg, var(--primary), var(--accent)); }
+
+  /* ITINERARY */
+  .itinerary-section { padding: 60px 20px 80px; max-width: 900px; margin: 0 auto; }
+  .day-block { margin-bottom: 48px; position: relative; }
+  .day-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+  .day-num {
+    width: 56px; height: 56px; min-width: 56px; border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: white; font-weight: 700; background: linear-gradient(135deg, var(--primary-deep), var(--accent));
+  }
+  .day-num .d-label { font-size: 10px; letter-spacing: 1px; opacity: 0.85; }
+  .day-num .d-number { font-size: 22px; line-height: 1; font-family: 'Noto Serif SC', serif; }
+  .day-info h3 { font-family: 'Noto Serif SC', serif; font-size: 20px; font-weight: 700; color: var(--text-dark); }
+  .day-info .day-date { font-size: 13px; color: var(--text-mid); margin-top: 2px; }
+
+  .day-timeline { padding-left: 28px; border-left: 2px solid #C8DCC8; display: flex; flex-direction: column; gap: 0; }
+  .tl-item { position: relative; padding: 0 0 24px 28px; }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-item::before {
+    content: ''; position: absolute; left: -7px; top: 4px;
+    width: 12px; height: 12px; border-radius: 50%; background: white; border: 2.5px solid var(--primary-deep);
+  }
+  .tl-item.food::before { border-color: #E65100; }
+  .tl-item.move::before { border-color: #9E9E9E; background: #E0E0E0; width: 8px; height: 8px; left: -5px; top: 6px; }
+
+  .tl-time { font-size: 12px; font-weight: 700; color: var(--primary-deep); margin-bottom: 3px; }
+  .tl-item.food .tl-time { color: #E65100; }
+  .tl-item.move .tl-time { color: #9E9E9E; }
+  .tl-title { font-size: 15px; font-weight: 600; color: var(--text-dark); margin-bottom: 3px; }
+  .tl-desc { font-size: 13px; line-height: 1.7; color: var(--text-mid); }
+
+  .tl-tag { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 8px; margin-right: 4px; margin-top: 6px; }
+  .tl-tag.cherry { background: #F0E4D8; color: var(--primary-deep); }
+  .tl-tag.eat { background: #FFF3E0; color: #E65100; }
+  .tl-tag.shop { background: #FDF5E6; color: #8B6508; }
+  .tl-tag.photo { background: #E8F5E8; color: #2E7D32; }
+  .tl-tag.night { background: #EDE7F6; color: #5E35B1; }
+
+  .day-tip {
+    margin-top: 16px; padding: 14px 18px; background: #F0F8F0;
+    border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0;
+    font-size: 13px; color: var(--text-mid); line-height: 1.7;
+  }
+  .day-tip strong { color: var(--text-dark); }
+
+  /* TIPS */
+  .tips-section {
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1752358870532-6bf5c33df49b?w=1920&h=1080&fit=crop&q=80&auto=format') center / cover no-repeat;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px;
+  }
+  .tips-section::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(228,240,232,0.9) 0%, rgba(240,248,240,0.92) 100%);
+    z-index: 0;
+  }
+  .tips-section > *:not(.photo-credit) { position: relative; z-index: 1; }
+
+  .tips-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px; max-width: 1000px; margin: 0 auto;
+  }
+  .tip-card { background: white; border-radius: 16px; padding: 28px; box-shadow: 0 2px 16px rgba(0,0,0,0.04); }
+  .tip-card .tip-icon { width: 40px; height: 40px; margin-bottom: 12px; }
+  .tip-card h3 { font-family: 'Noto Serif SC', serif; font-size: 17px; font-weight: 700; margin-bottom: 8px; color: var(--text-dark); }
+  .tip-card p { font-size: 13px; line-height: 1.8; color: var(--text-mid); }
+
+  /* PREP HERO */
+  .prep-hero {
+    position: relative; min-height: 50vh; display: flex; align-items: center; justify-content: center;
+    background: url('https://images.unsplash.com/photo-1758032453115-17b2c2b076f5?w=1920&h=1080&fit=crop&q=80&auto=format') center 45% / cover no-repeat;
+    overflow: hidden;
+  }
+  .prep-hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(250,246,242,0.3) 0%, rgba(26,14,8,0.55) 50%, rgba(26,14,8,0.85) 100%);
+  }
+  .prep-hero .section-header { position: relative; z-index: 1; margin-bottom: 0; }
+  .prep-hero .section-header h2 { color: white; }
+  .prep-hero .section-header p { color: rgba(255,255,255,0.85); }
+  .prep-hero .section-header .divider { background: linear-gradient(90deg, var(--primary), var(--accent)); }
+
+  /* PREP SECTION */
+  .prep-section { padding: 60px 20px 80px; max-width: 900px; margin: 0 auto; }
+  .prep-timeline { display: flex; flex-direction: column; gap: 32px; margin-top: 40px; }
+  .prep-phase { position: relative; padding-left: 32px; border-left: 3px solid var(--primary); }
+  .prep-phase-label { position: absolute; left: -82px; top: 0; width: 64px; text-align: right; font-size: 11px; font-weight: 700; color: var(--primary-deep); line-height: 1.3; }
+  .prep-phase-title { font-family: 'Noto Serif SC', serif; font-size: 18px; font-weight: 700; color: var(--text-dark); margin-bottom: 16px; padding-left: 4px; }
+  .prep-phase-title::before { content: ''; position: absolute; left: -9px; top: 4px; width: 14px; height: 14px; background: var(--primary-deep); border-radius: 50%; border: 3px solid var(--bg); }
+
+  .prep-cards { display: flex; flex-direction: column; gap: 12px; }
+  .prep-card { background: white; border-radius: 12px; padding: 16px 20px; border: 1px solid #C8DCC8; transition: all 0.2s ease; }
+  .prep-card:hover { border-color: var(--primary-deep); box-shadow: 0 4px 16px rgba(160,82,45,0.1); }
+  .prep-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .prep-card-icon { width: 32px; height: 32px; min-width: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: 700; }
+  .prep-card-icon.app { background: #5B7FFF; }
+  .prep-card-icon.book { background: var(--primary-deep); }
+  .prep-card-icon.buy { background: var(--accent); }
+  .prep-card-icon.info { background: #4CAF50; }
+  .prep-card-title { font-size: 15px; font-weight: 700; color: var(--text-dark); }
+  .prep-card-body { font-size: 13px; line-height: 1.8; color: var(--text-mid); }
+  .prep-card-body strong { color: var(--text-dark); }
+  .prep-highlight { display: inline-block; background: var(--primary-light); color: var(--primary-deep); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin-top: 6px; }
+
+  .app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
+  .app-item { background: #F0E8E0; border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+  .app-item-name { font-weight: 700; color: var(--text-dark); margin-bottom: 2px; }
+  .app-item-use { font-size: 12px; color: var(--text-mid); }
+
+  /* FOOTER */
+  .footer { text-align: center; padding: 48px 20px; background: var(--bg); color: var(--text-mid); font-size: 13px; line-height: 1.8; }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .forecast-grid { flex-wrap: wrap; justify-content: center; }
+    .forecast-card { min-width: 140px; flex: 1; }
+    .hero { min-height: 90vh; }
+    .forecast-banner { min-height: 80vh; }
+    .map-section { min-height: auto; }
+    .tips-section { min-height: 80vh; }
+    .itinerary-hero, .prep-hero { min-height: 40vh; }
+  }
+</style>
+</head>
+<body>
+
+<div class="petals-container" id="petals"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-overlay"></div>
+  <div class="hero-badge">KIZHU'S REDWOOD GUIDE &middot; 2026</div>
+  <h1 class="hero-title">
+    <span class="highlight">红杉森林</span><br>徒步攻略
+  </h1>
+  <p class="hero-sub">走进地球上最古老、最高大的树林 &middot; 一场与自然的深度对话</p>
+  <div class="hero-date">
+    <span class="date-chip">5-7天深度徒步</span>
+    <span class="date-chip">红杉国家公园 / 巨杉国家公园</span>
+    <span class="date-chip">加利福尼亚</span>
+  </div>
+  <div class="scroll-hint">
+    <span>向下探索</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+</section>
+
+<!-- FORECAST / KEY INFO -->
+<section class="forecast-banner">
+  <h2>什么时候去 &middot; 怎么选公园</h2>
+  <p>加州有两种"红杉"——北部海岸的海岸红杉(Coast Redwood)是世界最高的树，南部山区的巨杉(Giant Sequoia)是世界最大的树。两个都值得去，体验完全不同。</p>
+  <div class="forecast-grid">
+    <div class="forecast-card">
+      <div class="label">最佳月份</div>
+      <div class="value">5月 / 9月</div>
+      <div class="note">避开暑期人潮和冬季雨季</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">海岸红杉气温</div>
+      <div class="value">10-18°C</div>
+      <div class="note">常年凉爽多雾，即使夏天</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">巨杉区海拔</div>
+      <div class="value">2000米+</div>
+      <div class="note">山区气候，昼夜温差大</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">门票</div>
+      <div class="value">免费-$35</div>
+      <div class="note">红杉国家公园免费！</div>
+    </div>
+  </div>
+
+  <div class="outfit-row">
+    <div class="outfit-card">
+      <div class="outfit-icon">两种红杉区别</div>
+      <div class="outfit-text">海岸红杉：最高380英尺，细长笔直，在北加州海岸雾带。巨杉：最大体积，粗壮如山，在内华达山脉。</div>
+    </div>
+    <div class="outfit-card">
+      <div class="outfit-icon">穿着建议</div>
+      <div class="outfit-text">分层穿衣！海岸区早晨大雾+凉风，午后放晴。登山鞋必备，很多步道泥泞。</div>
+    </div>
+    <div class="outfit-card">
+      <div class="outfit-icon">自驾必须</div>
+      <div class="outfit-text">公园内外均无公共交通，必须自驾。从旧金山到红杉国家公园约5.5小时车程。</div>
+    </div>
+  </div>
+
+  <a class="photo-credit" href="https://unsplash.com" target="_blank">Photo on Unsplash</a>
+</section>
+
+<!-- MAP / TRAILS -->
+<div class="map-section-wrapper">
+<section class="map-section">
+  <div class="section-header">
+    <h2>必走步道地图</h2>
+    <div class="divider"></div>
+    <p>从轻松漫步到挑战级徒步，10条精选步道</p>
+  </div>
+  <div class="map-container">
+    <div class="map-panel">
+      <!-- Redwood NP -->
+      <div class="panel-zone-title">
+        <span class="zone-dot" style="background: var(--primary-deep)"></span>
+        红杉国家公园 Redwood NP（海岸红杉）
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num walk">1</div>
+          <div>
+            <div class="panel-card-title">Lady Bird Johnson Grove</div>
+            <div class="panel-card-title-en">轻松环线 &middot; 老年人和孩子都能走</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">简单</span>
+          <span class="panel-card-tag hidden">亲子友好</span>
+        </div>
+        <div class="panel-card-desc">1.5英里环线，从次生林走进原始老树林的那一刻，光线和气氛瞬间变了。30-60分钟轻松完成。</div>
+        <div class="panel-card-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            30-60分钟
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+            2.4公里环线
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num walk">2</div>
+          <div>
+            <div class="panel-card-title">Tall Trees Grove</div>
+            <div class="panel-card-title-en">高树林 &middot; 需要提前申请免费许可证</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">中等</span>
+          <span class="panel-card-tag metro">需许可证</span>
+        </div>
+        <div class="panel-card-desc">世界上最高的几棵树就在这里。每天只允许50组游客进入，需提前180天在官网预约免费许可证。7英里土路开到步道口，再走4.5英里往返。</div>
+        <div class="panel-card-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            3-4小时
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+            7.2公里往返
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num walk">3</div>
+          <div>
+            <div class="panel-card-title">Fern Canyon</div>
+            <div class="panel-card-title-en">蕨类峡谷 &middot; 侏罗纪公园取景地</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">简单</span>
+          <span class="panel-card-tag bonus">电影取景地</span>
+        </div>
+        <div class="panel-card-desc">15米高的峡谷两壁长满了蕨类植物，《侏罗纪公园2》在这里拍摄。1.1英里环线，5-9月需预约。走在里面像穿越到远古时代。</div>
+        <div class="panel-card-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            约1小时
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+            1.8公里环线
+          </div>
+        </div>
+      </div>
+
+      <!-- Humboldt -->
+      <div class="panel-zone-title">
+        <span class="zone-dot" style="background: var(--accent)"></span>
+        洪堡红杉州立公园 Humboldt Redwoods
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num metro">4</div>
+          <div>
+            <div class="panel-card-title">巨人大道 Avenue of the Giants</div>
+            <div class="panel-card-title-en">50公里自驾穿越原始红杉林</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag metro">自驾景观路</span>
+          <span class="panel-card-tag walk">多个短步道</span>
+        </div>
+        <div class="panel-card-desc">31英里的景观公路，穿越地球上最大的原始海岸红杉林(Rockefeller Forest)。沿途有无数停车点和短步道，开开停停玩一天。</div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num metro">5</div>
+          <div>
+            <div class="panel-card-title">Founders Grove</div>
+            <div class="panel-card-title-en">创始人树林 &middot; 倒下的362英尺巨树</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">简单</span>
+        </div>
+        <div class="panel-card-desc">0.5英里超短步道，可以看到倒下的 Dyerville Giant——曾经362英尺高，躺在地上你才能感受到它有多长。</div>
+      </div>
+
+      <!-- Muir Woods -->
+      <div class="panel-zone-title">
+        <span class="zone-dot" style="background: #0891B2"></span>
+        缪尔森林 Muir Woods（旧金山旁）
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num bonus">6</div>
+          <div>
+            <div class="panel-card-title">Main Trail 主步道</div>
+            <div class="panel-card-title-en">从旧金山出发最方便的红杉体验</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">简单</span>
+          <span class="panel-card-tag bonus">半日游</span>
+        </div>
+        <div class="panel-card-desc">距旧金山金门大桥仅20分钟车程。木栈道穿过大教堂般的红杉林，1英里往返30分钟。门票$15/人，停车$10需预约。无手机信号！</div>
+      </div>
+
+      <!-- Sequoia NP -->
+      <div class="panel-zone-title">
+        <span class="zone-dot" style="background: #E65100"></span>
+        巨杉国家公园 Sequoia NP（巨杉）
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num hidden">7</div>
+          <div>
+            <div class="panel-card-title">General Sherman Tree Trail</div>
+            <div class="panel-card-title-en">谢尔曼将军树 &middot; 世界最大的树</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">简单</span>
+          <span class="panel-card-tag hidden">世界之最</span>
+        </div>
+        <div class="panel-card-desc">世界上体积最大的树！52,508立方英尺，2100多岁。步道1.1英里铺装路面，但海拔2072米，回程上坡比想象中累。</div>
+        <div class="panel-card-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            30-45分钟
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+            门票 $35/车
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num hidden">8</div>
+          <div>
+            <div class="panel-card-title">Moro Rock</div>
+            <div class="panel-card-title-en">莫罗岩 &middot; 400级台阶登顶360度全景</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">陡峭</span>
+          <span class="panel-card-tag photo">绝佳观景</span>
+        </div>
+        <div class="panel-card-desc">花岗岩圆顶上凿出的400级台阶，0.6英里往返但爬升90米。顶部360度无遮挡看 Great Western Divide 山脉全景，值得每一步喘息。</div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num hidden">9</div>
+          <div>
+            <div class="panel-card-title">Congress Trail</div>
+            <div class="panel-card-title-en">国会步道 &middot; 巨杉密度最高的步道</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">中等</span>
+        </div>
+        <div class="panel-card-desc">从谢尔曼将军树出发的2.7英里环线，经过"参议院""众议院"等巨杉群。这里的巨杉密度最高，走在其中感觉自己变成了蚂蚁。</div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num hidden">10</div>
+          <div>
+            <div class="panel-card-title">Mist Falls（国王峡谷）</div>
+            <div class="panel-card-title-en">迷雾瀑布 &middot; 沿国王河徒步</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">中等</span>
+          <span class="panel-card-tag bonus">瀑布</span>
+        </div>
+        <div class="panel-card-desc">8.4英里往返，沿国王河一路走到壮观的瀑布。春末夏初水量最大最震撼。Kings Canyon 区域5-10月开放。</div>
+        <div class="panel-card-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            4-5小时
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+            13.5公里往返
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Google Maps -->
+    <div class="map-wrapper">
+      <iframe
+        src="https://maps.google.com/maps?q=Redwood+National+Park+to+Sequoia+National+Park+California&t=m&z=6&output=embed"
+        style="border:0; width:100%; height:100%;"
+        allowfullscreen="" loading="lazy">
+      </iframe>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ITINERARY HERO -->
+<div class="itinerary-hero">
+  <div class="section-header">
+    <h2>6天5晚行程规划</h2>
+    <div class="divider"></div>
+    <p>旧金山出发 → 缪尔森林 → 红杉国家公园 → 巨杉国家公园 → 返回</p>
+  </div>
+</div>
+
+<!-- ITINERARY -->
+<section class="itinerary-section">
+
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">1</span></div>
+      <div class="day-info">
+        <h3>旧金山 &middot; 缪尔森林半日游</h3>
+        <div class="day-date">抵达日</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">上午</div>
+        <div class="tl-title">旧金山国际机场 (SFO) 抵达 &middot; 取车</div>
+        <div class="tl-desc">租车是唯一选择，公园内外都没有公共交通。推荐租SUV或四驱车（部分步道入口是土路）。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">13:00</div>
+        <div class="tl-title">Muir Woods 缪尔森林</div>
+        <div class="tl-desc">过金门大桥20分钟即到，是体验红杉最便捷的地方。木栈道穿过古老的红杉林，抬头看树冠遮天蔽日。门票$15/人，停车$10。注意：完全没有手机信号，提前截图门票和地图。</div>
+        <span class="tl-tag cherry">海岸红杉</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">17:00</div>
+        <div class="tl-title">Sausalito 小镇晚餐</div>
+        <div class="tl-desc">从缪尔森林回来路过的海边小镇，对岸就是旧金山天际线。在码头吃海鲜配日落，约$30-50/人。</div>
+        <span class="tl-tag eat">海景晚餐</span>
+      </div>
+    </div>
+    <div class="day-tip"><strong>停车预约：</strong>Muir Woods 的停车位必须在 GoMuirWoods.com 提前预约，旺季经常满。也可以坐渡轮到 Sausalito 再转接驳巴士。</div>
+  </div>
+
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">2</span></div>
+      <div class="day-info">
+        <h3>北上红杉国家公园</h3>
+        <div class="day-date">长途驾驶日</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item move">
+        <div class="tl-time">08:00</div>
+        <div class="tl-title">旧金山 → 洪堡红杉</div>
+        <div class="tl-desc">沿US-101北上约4小时到 Avenue of the Giants（巨人大道）。这段公路本身就是风景——穿过北加州的海岸山脉和红杉林。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">12:30</div>
+        <div class="tl-title">Avenue of the Giants 巨人大道</div>
+        <div class="tl-desc">31英里的景观公路，车在参天巨树中穿行。停下来走 Founders Grove（0.5英里看倒下的362英尺巨树）和 Rockefeller Loop（地球上最大的原始红杉林）。</div>
+        <span class="tl-tag cherry">自驾景观路</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">14:30</div>
+        <div class="tl-title">Chandelier Drive-Thru Tree</div>
+        <div class="tl-desc">在 Leggett 附近，一棵活的红杉树被凿了个洞，车可以从树干中间开过去。$10入场，虽然游客化但确实是独特体验。</div>
+        <span class="tl-tag shop">打卡体验</span>
+      </div>
+      <div class="tl-item move">
+        <div class="tl-time">16:00</div>
+        <div class="tl-title">继续北上 → Crescent City</div>
+        <div class="tl-desc">再开约2.5小时到红杉国家公园北端的 Crescent City，这里是最好的住宿基地。沿途经过 Trinidad 小镇可以停下来看海。</div>
+      </div>
+    </div>
+    <div class="day-tip"><strong>加油提醒：</strong>北加州乡村地区加油站很稀疏，看到油量低于半箱就加满。手机信号也很差，提前下载离线地图。</div>
+  </div>
+
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">3</span></div>
+      <div class="day-info">
+        <h3>红杉国家公园 &middot; 深度徒步日</h3>
+        <div class="day-date">核心体验日</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">08:00</div>
+        <div class="tl-title">Tall Trees Grove 高树林</div>
+        <div class="tl-desc">这里有世界上最高的几棵树。需要提前180天在 Redwoods Conservancy 网站申请免费许可证（每天限50组）。7英里土路开到步道口，再走4.5英里往返。整个过程像朝圣。</div>
+        <span class="tl-tag cherry">世界最高树</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">12:30</div>
+        <div class="tl-title">自带午餐 &middot; 树林中野餐</div>
+        <div class="tl-desc">公园内没有餐厅，提前在 Crescent City 买好三明治和水。在红杉林中席地而坐吃午饭，是城市里永远不会有的体验。</div>
+        <span class="tl-tag eat">自带食物</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">14:00</div>
+        <div class="tl-title">Fern Canyon 蕨类峡谷</div>
+        <div class="tl-desc">15米高的峡谷壁上铺满了翠绿的蕨类，《侏罗纪公园2》取景地。1.1英里轻松环线，但进去的那一刻你会忘记呼吸。5-9月需预约。</div>
+        <span class="tl-tag photo">侏罗纪公园取景地</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">16:30</div>
+        <div class="tl-title">Lady Bird Johnson Grove 日落漫步</div>
+        <div class="tl-desc">傍晚的光线穿过红杉林的树冠，金色光柱如同教堂彩窗。1.5英里轻松环线，是一天徒步后最温柔的收尾。</div>
+        <span class="tl-tag photo">光影绝美</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">4</span></div>
+      <div class="day-info">
+        <h3>南下 &middot; 转战巨杉国家公园</h3>
+        <div class="day-date">长途驾驶日</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item move">
+        <div class="tl-time">07:00</div>
+        <div class="tl-title">Crescent City → Fresno</div>
+        <div class="tl-desc">这是最长的一段驾驶，约7-8小时（可以分两天走，中途在 Sacramento 住一晚）。从海岸红杉转向内华达山脉的巨杉，风景从海岸雾林变成中央谷地再变成山地。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">傍晚</div>
+        <div class="tl-title">抵达 Three Rivers 或 Visalia</div>
+        <div class="tl-desc">Three Rivers 是巨杉国家公园的门户小镇，离公园入口最近。Visalia 大一些，选择更多。在这里补给食物和水——公园里选择很有限。</div>
+      </div>
+    </div>
+    <div class="day-tip"><strong>路线建议：</strong>如果不想一天开8小时，可以在 Sacramento 或 Fresno 分段休息。I-5 高速加油和吃饭都方便。</div>
+  </div>
+
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">5</span></div>
+      <div class="day-info">
+        <h3>巨杉国家公园 &middot; 世界最大的树</h3>
+        <div class="day-date">核心体验日</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">08:00</div>
+        <div class="tl-title">General Sherman Tree 谢尔曼将军树</div>
+        <div class="tl-desc">世界上体积最大的活生物。2100多岁，底部周长31米。1.1英里步道是铺装路面，但海拔2072米，回程上坡会喘——慢慢走，给身体适应高原的时间。</div>
+        <span class="tl-tag cherry">世界之最</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">09:30</div>
+        <div class="tl-title">Congress Trail 国会步道</div>
+        <div class="tl-desc">从谢尔曼树出发的2.7英里环线，经过"参议院"和"众议院"两组巨杉群。这条步道的巨杉密度最高，你会不停地仰头看，脖子会酸。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">12:00</div>
+        <div class="tl-title">Moro Rock 莫罗岩</div>
+        <div class="tl-desc">400级台阶凿在花岗岩上，爬上去后360度无遮挡看内华达山脉。0.6英里但爬升90米，有恐高的人会紧张，但顶上的景色值得一切。</div>
+        <span class="tl-tag photo">360度全景</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">14:00</div>
+        <div class="tl-title">Lodgepole 营地区域午餐</div>
+        <div class="tl-desc">公园内唯一有小卖部的地方，有简单的三明治和零食。或者自带野餐，在巨杉树下吃饭。</div>
+        <span class="tl-tag eat">简餐</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">15:30</div>
+        <div class="tl-title">Crescent Meadow 新月草甸</div>
+        <div class="tl-desc">被巨杉环绕的翠绿草甸，约翰·缪尔称之为"内华达山脉的宝石"。1.8英里轻松环线，光线好的时候像童话。</div>
+        <span class="tl-tag photo">如梦如幻</span>
+      </div>
+    </div>
+    <div class="day-tip"><strong>高原反应注意：</strong>巨杉国家公园海拔2000米+，刚上来不要剧烈运动，多喝水。如果头疼头晕就慢下来休息。</div>
+  </div>
+
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">6</span></div>
+      <div class="day-info">
+        <h3>国王峡谷 & 返程</h3>
+        <div class="day-date">最后一天</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">08:00</div>
+        <div class="tl-title">Grant Grove &middot; 格兰特将军树</div>
+        <div class="tl-desc">世界第二大树，被称为"国家圣诞树"。从巨杉公园开车约1小时到 Kings Canyon 的 Grant Grove 区域。短步道环绕这棵1700岁的巨树。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">10:00</div>
+        <div class="tl-title">Kings Canyon Scenic Byway</div>
+        <div class="tl-desc">如果5-10月来，可以开进 Cedar Grove 看国王峡谷——北美最深的峡谷之一。景观公路本身就值回票价。如果时间充裕走 Mist Falls 步道（8.4英里，4-5小时）。</div>
+        <span class="tl-tag cherry">壮观峡谷</span>
+      </div>
+      <div class="tl-item move">
+        <div class="tl-time">14:00</div>
+        <div class="tl-title">返程 → 洛杉矶或旧金山</div>
+        <div class="tl-desc">到洛杉矶约4.5小时，到旧金山约4.5小时。可以从 Fresno 机场(FAT)飞走，2小时车程。</div>
+      </div>
+    </div>
+    <div class="day-tip"><strong>食物补给：</strong>公园内餐饮选择极少，每天出发前在镇上买好一天的食物和足够的水（每人每天至少2升）。</div>
+  </div>
+
+</section>
+
+<!-- TIPS -->
+<section class="tips-section">
+  <div class="section-header">
+    <h2>实用贴士</h2>
+    <div class="divider"></div>
+    <p>在荒野中徒步，准备工作比城市旅行更重要</p>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><rect x="4" y="8" width="32" height="24" rx="3" stroke="#1B4D2E" stroke-width="2.5"/><circle cx="20" cy="20" r="6" stroke="#1B4D2E" stroke-width="2"/></svg>
+      </div>
+      <h3>签证 & 入境</h3>
+      <p>中国护照需 B1/B2 美国签证或 EVUS 登记。国家公园不需要额外签证，但部分步道需要免费许可证（Tall Trees Grove 提前180天约）。</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><rect x="8" y="4" width="24" height="32" rx="4" stroke="#1B4D2E" stroke-width="2.5"/><circle cx="20" cy="30" r="2" fill="#1B4D2E"/></svg>
+      </div>
+      <h3>手机信号</h3>
+      <p>重要！红杉国家公园和缪尔森林几乎没有手机信号。必须提前下载离线地图（Google Maps / AllTrails），截图所有门票和预约确认。</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M20 4L6 14v22h28V14L20 4z" stroke="#1B4D2E" stroke-width="2.5" stroke-linejoin="round"/><rect x="15" y="22" width="10" height="14" rx="1" stroke="#1B4D2E" stroke-width="2"/></svg>
+      </div>
+      <h3>住宿选择</h3>
+      <p>露营：红杉NP有多个营地（$35/晚，ReserveCalifornia预约）。酒店：Crescent City（北）、Three Rivers（南）。巨杉公园内有 Wuksachi Lodge。</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="16" stroke="#1B4D2E" stroke-width="2.5"/><path d="M14 20h12M20 14v12" stroke="#1B4D2E" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </div>
+      <h3>预算参考</h3>
+      <p>经济型：约¥420/天/人（露营+自己做饭）。中等：约¥1,050/天/人（酒店+餐厅）。年票 $80 覆盖所有国家公园一年。</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M20 6a14 14 0 110 28 14 14 0 010-28z" stroke="#1B4D2E" stroke-width="2.5"/><path d="M20 14v8l5 3" stroke="#1B4D2E" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </div>
+      <h3>野生动物安全</h3>
+      <p>有黑熊（无灰熊）。食物必须放在防熊容器或储物柜里，绝不能留在车内。遇到熊大声喊叫、张大手臂。巨杉公园野外露营需要防熊罐。</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M10 28c0-10 10-20 10-20s10 10 10 20c0 4-4 8-10 8s-10-4-10-8z" stroke="#1B4D2E" stroke-width="2.5"/><circle cx="20" cy="24" r="4" stroke="#1B4D2E" stroke-width="2"/></svg>
+      </div>
+      <h3>徒步装备</h3>
+      <p>防水登山鞋（很多步道泥泞）、分层衣物、雨衣、头灯、至少2升水/人/天、防晒霜、急救包。海岸区带防风外套，山区带保暖层。</p>
+    </div>
+  </div>
+</section>
+
+<!-- PREP HERO -->
+<div class="prep-hero">
+  <div class="section-header">
+    <h2>出行准备清单</h2>
+    <div class="divider"></div>
+    <p>荒野徒步的准备比城市旅行更关键</p>
+  </div>
+</div>
+
+<!-- PREP -->
+<section class="prep-section">
+  <div class="prep-timeline">
+    <div class="prep-phase">
+      <div class="prep-phase-label">出发前<br>3个月</div>
+      <div class="prep-phase-title">签证 & 核心预约</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon book"><svg viewBox="0 0 20 20" fill="white" width="14" height="14"><rect x="3" y="2" width="14" height="16" rx="2"/></svg></div>
+            <div class="prep-card-title">美国B1/B2签证 + EVUS</div>
+          </div>
+          <div class="prep-card-body">十年签证也需要每两年更新 EVUS 登记。建议提前2-3个月预约面签。<span class="prep-highlight">面签后通常3-5天出签</span></div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon book"><svg viewBox="0 0 20 20" fill="white" width="14" height="14"><rect x="3" y="2" width="14" height="16" rx="2"/></svg></div>
+            <div class="prep-card-title">Tall Trees Grove 许可证</div>
+          </div>
+          <div class="prep-card-body">最重要的预约！每天限50组，免费但必须在 Redwoods Conservancy 官网抢。<strong>提前180天开放</strong>，热门日期很快约满。</div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon buy"><svg viewBox="0 0 20 20" fill="white" width="14" height="14"><path d="M3 5h14l-2 10H5L3 5z"/></svg></div>
+            <div class="prep-card-title">机票 + 租车</div>
+          </div>
+          <div class="prep-card-body">飞旧金山(SFO)或洛杉矶(LAX)。租车必须！推荐 SUV。<strong>参考价：</strong>往返机票¥4,000-7,000，租车约¥400-600/天。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prep-phase">
+      <div class="prep-phase-label">出发前<br>1个月</div>
+      <div class="prep-phase-title">营地 & 装备</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon info"><svg viewBox="0 0 20 20" fill="white" width="14" height="14"><circle cx="10" cy="10" r="8"/></svg></div>
+            <div class="prep-card-title">预约营地或酒店</div>
+          </div>
+          <div class="prep-card-body">营地通过 ReserveCalifornia（红杉NP）和 Recreation.gov（巨杉NP）预约。酒店推荐：Crescent City（北段）、Wuksachi Lodge（巨杉公园内）、Three Rivers（南段入口）。</div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon buy"><svg viewBox="0 0 20 20" fill="white" width="14" height="14"><path d="M3 5h14l-2 10H5L3 5z"/></svg></div>
+            <div class="prep-card-title">America the Beautiful 年票</div>
+          </div>
+          <div class="prep-card-body">$80覆盖所有国家公园一年。巨杉+国王峡谷门票$35/车，去两次就值回来了。在任何国家公园入口购买。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prep-phase">
+      <div class="prep-phase-label">出发前<br>3天</div>
+      <div class="prep-phase-title">下载 & 打包</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon app"><svg viewBox="0 0 20 20" fill="white" width="14" height="14"><path d="M4 4h12v12H4z"/></svg></div>
+            <div class="prep-card-title">离线准备（关键！）</div>
+          </div>
+          <div class="prep-card-body">
+            <div class="app-grid">
+              <div class="app-item"><div class="app-item-name">Google Maps</div><div class="app-item-use">下载加州北部+中部离线地图</div></div>
+              <div class="app-item"><div class="app-item-name">AllTrails</div><div class="app-item-use">下载所有步道离线版</div></div>
+              <div class="app-item"><div class="app-item-name">NPS App</div><div class="app-item-use">国家公园官方App</div></div>
+              <div class="app-item"><div class="app-item-name">GasBuddy</div><div class="app-item-use">找最近的加油站</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon buy"><svg viewBox="0 0 20 20" fill="white" width="14" height="14"><path d="M3 5h14l-2 10H5L3 5z"/></svg></div>
+            <div class="prep-card-title">徒步装备清单</div>
+          </div>
+          <div class="prep-card-body">
+            <strong>必带：</strong>防水登山鞋、分层衣物（速干内层+抓绒+防风外套）、雨衣、2L水壶、头灯、急救包、防晒霜<br>
+            <strong>露营加带：</strong>帐篷、睡袋（温标0°C）、防潮垫、炉头+气罐、防熊罐<br>
+            <strong>不用带：</strong>棉质衣物（湿了不干）、高跟鞋（认真的）
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="#1B4D2E" style="vertical-align: middle"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+  </p>
+  <p>Happy Trails! 愿你在古老的巨树间找到内心的宁静</p>
+  <p style="margin-top: 8px; font-size: 11px; opacity: 0.6;">
+    所有照片来自 Unsplash &middot; 价格仅供参考 &middot; 2026
+  </p>
+</footer>
+
+<script>
+  // === Fireflies — forest theme ===
+  (function() {
+    const container = document.getElementById('petals');
+    const colors = ['rgba(220,160,60,0.9)', 'rgba(200,140,50,0.7)', 'rgba(240,180,80,0.8)'];
+    let activeCount = 0;
+    const MAX = 8;
+
+    function createFirefly() {
+      if (activeCount >= MAX) { setTimeout(createFirefly, 2000); return; }
+      activeCount++;
+      const ff = document.createElement('div');
+      ff.className = 'firefly';
+      const size = Math.random() * 3 + 3;
+      ff.style.width = size + 'px';
+      ff.style.height = size + 'px';
+      // Spread across zones
+      const zone = Math.floor(Math.random() * 5);
+      ff.style.left = (zone * 20 + Math.random() * 15) + '%';
+      ff.style.top = (20 + Math.random() * 60) + '%';
+      ff.style.background = 'radial-gradient(circle, ' + colors[Math.floor(Math.random() * colors.length)] + ' 0%, transparent 70%)';
+      const duration = Math.random() * 4 + 4;
+      ff.style.animationDuration = duration + 's';
+      container.appendChild(ff);
+      setTimeout(() => { ff.remove(); activeCount--; createFirefly(); }, duration * 1000);
+    }
+
+    for (let i = 0; i < MAX; i++) {
+      setTimeout(createFirefly, i * 2000);
+    }
+  })();
+
+  // === Intersection Observer ===
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.tip-card, .forecast-card, .day-block, .prep-phase').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1)';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>

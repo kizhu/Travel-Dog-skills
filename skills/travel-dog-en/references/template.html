@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  TRAVEL GUIDE TEMPLATE (English) — Extracted from Seoul Cherry Blossom Guide
+  ============================================================
+
+  PROVEN DESIGN: All CSS, layout, spacing, glassmorphic effects,
+  typography scale, responsive breakpoints, and animations are FIXED.
+  Only content and theme colors are replaceable via {{PLACEHOLDER}} syntax.
+
+  ============================================================
+  PLACEHOLDER REFERENCE (all required unless marked optional)
+  ============================================================
+
+  --- CSS Variables (Theme) ---
+  {{PRIMARY_COLOR}}      — Main theme color (e.g., #F8B4C8 sakura pink, #B8860B heritage gold)
+  {{PRIMARY_DEEP}}       — Deeper/saturated version of primary (e.g., #E8729A)
+  {{PRIMARY_LIGHT}}      — Lighter tint of primary (e.g., #FDE8EF)
+  {{ACCENT_COLOR}}       — Contrast accent color (e.g., #D4A853 gold)
+  {{BG_COLOR}}           — Page background color (e.g., #FFF9F5 warm cream)
+  {{TEXT_DARK}}           — Primary text color (e.g., #3A2E3E)
+  {{TEXT_MID}}            — Secondary/muted text color (e.g., #6B5E70)
+  {{NIGHT_COLOR}}        — Dark section overlay color (e.g., #2C3E6B)
+  {{FONT_DISPLAY_EN}}    — Display/heading font family string (e.g., 'Playfair Display', serif)
+  {{FONT_BODY_EN}}       — Body font family string (e.g., 'Source Sans 3', sans-serif)
+  {{GOOGLE_FONTS_URL}}   — Full Google Fonts import URL
+
+  --- Page Meta ---
+  {{PAGE_TITLE}}         — Browser tab title (e.g., "Seoul Cherry Blossom Guide 2026")
+  {{EXTRA_CSS}}          — Extra CSS rules for font-specific fixes (can be empty)
+
+  --- Hero Section ---
+  {{HERO_BADGE}}         — Badge text above title (e.g., "CHERRY BLOSSOM GUIDE · 2026")
+  {{HERO_TITLE}}         — Main hero heading HTML (supports <br> and <span class="highlight">)
+  {{HERO_SUBTITLE}}      — Hero subheading text
+  {{HERO_DATE_CHIPS}}    — HTML for date chips in hero (multiple <span class="date-chip"> elements)
+  {{HERO_SCROLL_TEXT}}   — Scroll hint text (e.g., "Scroll to explore")
+  {{HERO_PHOTO_URL}}     — Unsplash URL for hero background image
+
+  --- Forecast Section ---
+  {{FORECAST_TITLE}}     — Section title (e.g., "2026 Cherry Blossom Forecast")
+  {{FORECAST_SUBTITLE}}  — Section subtitle/description paragraph
+  {{FORECAST_PHOTO_URL}} — Background photo URL for forecast banner
+  {{FORECAST_PHOTO_CREDIT}} — Photographer credit HTML (<a> tag)
+  {{FORECAST_CARDS}}     — HTML for forecast cards (use .forecast-card structure)
+  {{FORECAST_EXTRA}}     — Additional content below cards: timeline, outfit tips, etc. (optional, can be empty)
+
+  --- Map / Attractions Section ---
+  {{MAP_TITLE}}          — Section heading (e.g., "Top Attractions Map")
+  {{MAP_SUBTITLE}}       — Section description
+  {{MAP_PHOTO_URL}}      — Background photo for map section wrapper
+  {{MAP_PHOTO_CREDIT}}   — Credit for map background photo
+  {{MAP_CONTENT}}        — Full map HTML (iframe embed, Leaflet map, or attraction grid)
+
+  --- Itinerary Section ---
+  {{ITINERARY_TITLE}}    — Hero banner title (e.g., "4-Day Itinerary")
+  {{ITINERARY_SUBTITLE}} — Hero banner subtitle
+  {{ITINERARY_PHOTO_URL}}   — Hero banner background photo
+  {{ITINERARY_PHOTO_CREDIT}} — Credit for itinerary hero photo
+  {{ITINERARY_CONTENT}}  — All day blocks HTML (use .day-block + .day-timeline structure)
+
+  --- Tips Section ---
+  {{TIPS_TITLE}}         — Section title (e.g., "Travel Tips")
+  {{TIPS_SUBTITLE}}      — Section subtitle (optional, can be empty)
+  {{TIPS_PHOTO_URL}}     — Background photo URL
+  {{TIPS_PHOTO_CREDIT}}  — Credit HTML
+  {{TIPS_CARDS}}         — 6-8 tip cards HTML (use .tip-card structure)
+
+  --- Prep / Checklist Section ---
+  {{PREP_TITLE}}         — Hero banner title (e.g., "Before You Go")
+  {{PREP_SUBTITLE}}      — Hero banner subtitle
+  {{PREP_PHOTO_URL}}     — Background photo
+  {{PREP_PHOTO_CREDIT}}  — Credit HTML
+  {{PREP_CONTENT}}       — Full prep section content (use .prep-timeline + .prep-phase structure)
+
+  --- Food Section (optional) ---
+  {{FOOD_SECTION}}       — Entire food section HTML block (can be empty string if not needed)
+
+  --- Particles ---
+  {{PARTICLE_CSS}}       — CSS for particle type (.petal, .snowflake, .mote, etc.) including @keyframes
+  {{PARTICLE_JS}}        — JavaScript that generates particles on page load
+
+  --- Footer ---
+  {{FOOTER_CONTENT}}     — Footer inner HTML
+
+  --- Map JavaScript (optional) ---
+  {{MAP_JS}}             — JavaScript for interactive map (Leaflet setup, markers, panel, etc.)
+
+  ============================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{PAGE_TITLE}}</title>
+<link href="{{GOOGLE_FONTS_URL}}" rel="stylesheet">
+<!-- Leaflet CSS/JS — include only if using interactive map -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  /* ============================================================
+     CSS VARIABLES — Theme colors and fonts (REPLACEABLE)
+     ============================================================ */
+  :root {
+    --primary: {{PRIMARY_COLOR}};
+    --primary-deep: {{PRIMARY_DEEP}};
+    --primary-light: {{PRIMARY_LIGHT}};
+    --accent: {{ACCENT_COLOR}};
+    --bg: {{BG_COLOR}};
+    --text-dark: {{TEXT_DARK}};
+    --text-mid: {{TEXT_MID}};
+    --night: {{NIGHT_COLOR}};
+  }
+
+  /* ============================================================
+     RESET — FIXED
+     ============================================================ */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: {{FONT_BODY_EN}};
+    background: var(--bg);
+    color: var(--text-dark);
+    overflow-x: hidden;
+    font-variant-numeric: lining-nums;
+  }
+
+  /* ============================================================
+     PARTICLES CONTAINER — FIXED (position, z-index, pointer-events)
+     ============================================================ */
+  .petals-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1000;
+    overflow: hidden;
+  }
+
+  /* ============================================================
+     PARTICLE STYLES — REPLACEABLE via {{PARTICLE_CSS}}
+     (e.g., .petal for cherry blossoms, .snowflake for winter, .mote for dust)
+     ============================================================ */
+  {{PARTICLE_CSS}}
+
+  /* ============================================================
+     PHOTO CREDITS — FIXED
+     ============================================================ */
+  .photo-credit {
+    position: absolute;
+    bottom: 12px;
+    right: 16px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    z-index: 2;
+    text-decoration: none;
+  }
+  .photo-credit:hover { color: rgba(255,255,255,0.8); }
+
+  /* ============================================================
+     HERO SECTION — FIXED layout, REPLACEABLE background image
+     ============================================================ */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: url('{{HERO_PHOTO_URL}}') center/cover no-repeat;
+    padding: 40px 20px;
+    overflow: hidden;
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(253,232,239,0.82) 0%, rgba(255,249,245,0.88) 50%, rgba(255,255,255,0.95) 100%);
+    z-index: 1;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    left: -100px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(248,180,200,0.3) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 8s ease-in-out infinite;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px;
+    right: -80px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(200,230,245,0.3) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 10s ease-in-out infinite reverse;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(30px, -20px); }
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--primary-deep), var(--accent));
+    color: white;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    padding: 8px 24px;
+    border-radius: 30px;
+    margin-bottom: 32px;
+    position: relative;
+    z-index: 3;
+    animation: fadeUp 1s ease-out;
+  }
+
+  .hero-title {
+    font-family: {{FONT_DISPLAY_EN}};
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--text-dark);
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.2s both;
+  }
+
+  .hero-title .highlight {
+    background: linear-gradient(135deg, var(--primary-deep) 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: clamp(16px, 2.5vw, 22px);
+    color: var(--text-mid);
+    margin-top: 20px;
+    font-weight: 300;
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.4s both;
+  }
+
+  .hero-date {
+    margin-top: 32px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.6s both;
+  }
+
+  .date-chip {
+    background: white;
+    border: 1.5px solid var(--primary);
+    padding: 10px 22px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--primary-deep);
+    box-shadow: 0 4px 20px rgba(232,114,154,0.1);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-mid);
+    font-size: 13px;
+    z-index: 2;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  .scroll-hint svg {
+    width: 24px;
+    height: 24px;
+    stroke: var(--primary-deep);
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============================================================
+     FORECAST BANNER — FIXED layout, glassmorphic cards
+     ============================================================ */
+  .forecast-banner {
+    position: relative;
+    background: url('{{FORECAST_PHOTO_URL}}') center 40% / cover no-repeat;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+  }
+  .forecast-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(44,62,107,0.75) 0%, rgba(74,63,107,0.82) 100%);
+    z-index: 0;
+  }
+  .forecast-banner > *:not(.photo-credit) { position: relative; z-index: 1; }
+
+  .forecast-banner h2 {
+    font-family: {{FONT_DISPLAY_EN}};
+    font-size: clamp(32px, 5vw, 44px);
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .forecast-banner p {
+    font-size: clamp(15px, 2vw, 18px);
+    opacity: 0.85;
+    max-width: 700px;
+    margin: 0 auto 48px;
+    line-height: 1.8;
+  }
+
+  .forecast-grid {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: nowrap;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .forecast-card {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 20px;
+    padding: 32px 40px;
+    backdrop-filter: blur(12px);
+    min-width: 180px;
+  }
+
+  .forecast-card .label {
+    font-size: 13px;
+    opacity: 0.7;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .forecast-card .value {
+    font-family: {{FONT_DISPLAY_EN}};
+    font-size: clamp(26px, 3.5vw, 34px);
+    font-weight: 700;
+    margin-top: 10px;
+    color: var(--primary);
+  }
+
+  .forecast-card .note {
+    font-size: 13px;
+    opacity: 0.6;
+    margin-top: 6px;
+  }
+
+  /* Bloom Timeline — FIXED structure for timeline/progress indicators */
+  .bloom-timeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    max-width: 700px;
+    margin: 40px auto 0;
+    position: relative;
+  }
+  .bloom-timeline::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0; right: 0;
+    height: 2px;
+    background: rgba(255,255,255,0.2);
+    transform: translateY(-50%);
+  }
+  .bloom-stage {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    padding: 0 6px;
+  }
+  .bloom-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    border: 2px solid rgba(255,255,255,0.5);
+    margin: 0 auto 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .bloom-stage.active .bloom-dot {
+    background: var(--primary);
+    border-color: white;
+    box-shadow: 0 0 12px rgba(248,180,200,0.6);
+  }
+  .bloom-stage.highlight .bloom-dot {
+    width: 18px; height: 18px;
+    background: #FFD700;
+    border-color: white;
+    box-shadow: 0 0 16px rgba(255,215,0,0.5);
+  }
+  .bloom-date {
+    font-size: 13px;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 2px;
+  }
+  .bloom-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+  }
+  .bloom-stage.active .bloom-label { color: var(--primary); }
+  .bloom-stage.highlight .bloom-label {
+    color: #FFD700;
+    font-weight: 600;
+  }
+
+  /* Outfit/Info Row — FIXED glassmorphic card row */
+  .outfit-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: 740px;
+    margin: 36px auto 0;
+  }
+  .outfit-card {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 16px 20px;
+    backdrop-filter: blur(10px);
+    flex: 1;
+    min-width: 160px;
+    max-width: 240px;
+  }
+  .outfit-card .outfit-icon {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .outfit-card .outfit-text {
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* ============================================================
+     MAP SECTION — FIXED layout with photo background + overlay
+     ============================================================ */
+  .map-section-wrapper {
+    position: relative;
+    background: url('{{MAP_PHOTO_URL}}') center 30% / cover no-repeat;
+  }
+  .map-section-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,249,245,0.92) 0%, rgba(255,249,245,0.85) 50%, rgba(255,249,245,0.92) 100%);
+  }
+  .map-section-wrapper .map-section {
+    position: relative;
+    z-index: 1;
+  }
+  .map-section {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 20px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .map-container {
+    display: flex;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.10);
+    border: 1.5px solid rgba(248,180,200,0.3);
+    background: white;
+    height: 85vh;
+    min-height: 600px;
+    max-height: 900px;
+  }
+
+  /* Left Panel — FIXED */
+  .map-panel {
+    width: 440px;
+    min-width: 440px;
+    overflow-y: auto;
+    border-right: 1px solid #f0e8ec;
+    background: #FEFBFC;
+  }
+
+  .map-panel::-webkit-scrollbar { width: 5px; }
+  .map-panel::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+  .map-panel::-webkit-scrollbar-track { background: transparent; }
+
+  /* Hotel header — FIXED */
+  .panel-hotel {
+    padding: 20px 24px;
+    background: linear-gradient(135deg, #E8F5E8, #F0FAF0);
+    border-bottom: 1px solid #C8E0C8;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .panel-hotel:hover { background: linear-gradient(135deg, #DCF0DC, #E4F5E4); }
+
+  .panel-hotel-icon {
+    width: 44px; height: 44px; min-width: 44px;
+    border-radius: 12px;
+    background: #4CAF50;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .panel-hotel-icon svg { width: 22px; height: 22px; fill: white; }
+
+  .panel-hotel-info { flex: 1; }
+  .panel-hotel-label { font-size: 10px; font-weight: 700; color: #4CAF50; letter-spacing: 1.5px; margin-bottom: 2px; }
+  .panel-hotel-name { font-family: {{FONT_DISPLAY_EN}}; font-size: 16px; font-weight: 700; color: var(--text-dark); }
+  .panel-hotel-sub { font-size: 12px; color: var(--text-mid); margin-top: 1px; }
+
+  /* Zone titles — FIXED */
+  .panel-zone-title {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 16px 24px 10px;
+    color: var(--text-dark);
+    background: #FEFBFC;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    border-bottom: 1px solid #f0e8ec;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-zone-title .zone-dot {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+  }
+
+  /* Spot cards in panel — FIXED */
+  .panel-card {
+    padding: 18px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-bottom: 1px solid #f5f0f2;
+    position: relative;
+  }
+  .panel-card:hover { background: #FFF5F8; }
+  .panel-card.active { background: #FDE8EF; }
+  .panel-card.active::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 4px; background: var(--primary-deep); border-radius: 0 2px 2px 0;
+  }
+
+  .panel-card-head {
+    display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px;
+  }
+  .panel-card-num {
+    width: 30px; height: 30px; min-width: 30px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: white; margin-top: 1px;
+  }
+  .panel-card-num.walk { background: var(--primary-deep); }
+  .panel-card-num.metro { background: var(--night); }
+  .panel-card-num.bonus { background: var(--accent); }
+  .panel-card-num.hidden { background: #2E7D32; }
+  .panel-card-num.food { background: #E65100; }
+
+  .panel-card-title {
+    font-family: {{FONT_DISPLAY_EN}};
+    font-size: 16px; font-weight: 700; color: var(--text-dark); line-height: 1.3;
+  }
+  .panel-card-title-en {
+    font-size: 11px; color: var(--text-mid); margin-top: 2px; font-weight: 400;
+  }
+
+  .panel-card-tags {
+    display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .panel-card-tag {
+    font-size: 11px; padding: 3px 10px; border-radius: 12px; font-weight: 500;
+  }
+  .panel-card-tag.walk { background: #FDE8EF; color: var(--primary-deep); }
+  .panel-card-tag.metro { background: #E8EDF8; color: var(--night); }
+  .panel-card-tag.bonus { background: #FDF3E0; color: #B8860B; }
+  .panel-card-tag.hidden { background: #E8F5E8; color: #2E7D32; }
+  .panel-card-tag.food { background: #FFF3E0; color: #E65100; }
+
+  .panel-card-desc {
+    font-size: 13px; line-height: 1.7; color: var(--text-mid); margin-bottom: 12px;
+  }
+
+  /* Distance + transit info bar — FIXED */
+  .panel-card-route {
+    display: flex; flex-wrap: wrap; gap: 6px 14px;
+    padding: 10px 14px;
+    background: #F9F6F7;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .route-item {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--text-dark); font-weight: 500;
+  }
+  .route-item svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .route-item .route-label { color: var(--text-mid); font-weight: 400; }
+
+  /* Meta row — FIXED */
+  .panel-card-meta {
+    display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-mid);
+  }
+  .panel-card-meta .meta-item { display: flex; align-items: center; gap: 4px; }
+  .panel-card-meta svg { width: 13px; height: 13px; flex-shrink: 0; opacity: 0.6; }
+
+  /* Nav button — FIXED */
+  .panel-card-nav {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-top: 10px; font-size: 12px; font-weight: 500;
+    color: var(--primary-deep); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .panel-card-nav:hover { color: var(--night); }
+  .panel-card-nav svg { width: 12px; height: 12px; }
+
+  /* Map Right Side — FIXED */
+  .map-wrapper { flex: 1; position: relative; }
+  #cherry-map { width: 100%; height: 100%; }
+
+  /* Custom Leaflet popup — FIXED */
+  .leaflet-popup-content-wrapper {
+    border-radius: 14px !important;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.15) !important;
+    padding: 0 !important;
+  }
+  .leaflet-popup-content { margin: 0 !important; min-width: 220px; max-width: 280px; }
+  .popup-inner { padding: 14px 16px; }
+  .popup-inner .popup-zone { font-size: 11px; font-weight: 600; letter-spacing: 1px; margin-bottom: 3px; }
+  .popup-inner .popup-zone.walk { color: var(--primary-deep); }
+  .popup-inner .popup-zone.metro { color: var(--night); }
+  .popup-inner .popup-zone.bonus { color: var(--accent); }
+  .popup-inner .popup-zone.hotel { color: #4CAF50; }
+  .popup-inner .popup-zone.hidden { color: #2E7D32; }
+  .popup-inner .popup-zone.food { color: #E65100; }
+  .popup-inner .popup-name { font-family: {{FONT_DISPLAY_EN}}; font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 2px; }
+  .popup-inner .popup-dist { font-size: 12px; color: var(--primary-deep); font-weight: 500; margin-bottom: 6px; }
+  .popup-inner .popup-desc { font-size: 12px; line-height: 1.6; color: var(--text-mid); margin-bottom: 10px; }
+  .popup-inner .popup-nav {
+    display: inline-block; font-size: 12px; color: white; background: var(--primary-deep);
+    padding: 5px 14px; border-radius: 20px; text-decoration: none; font-weight: 500;
+  }
+  .popup-inner .popup-nav:hover { background: var(--night); }
+
+  /* Map Legend inside map — FIXED */
+  .map-legend-overlay {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 800;
+    display: flex; gap: 14px; background: rgba(255,255,255,0.95);
+    padding: 7px 18px; border-radius: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    font-size: 12px; color: var(--text-mid);
+  }
+  .map-legend-overlay span { display: flex; align-items: center; gap: 5px; }
+  .map-legend-overlay .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  /* Map Mobile — FIXED */
+  @media (max-width: 900px) {
+    .map-container { flex-direction: column; height: auto; max-height: none; }
+    .map-panel { width: 100%; min-width: 100%; max-height: 50vh; border-right: none; border-bottom: 1px solid #f0e8ec; }
+    .map-wrapper { height: 400px; }
+  }
+
+  /* ============================================================
+     SECTION HEADER — FIXED (reused across sections)
+     ============================================================ */
+  .section-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .section-header h2 {
+    font-family: {{FONT_DISPLAY_EN}};
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 900;
+    color: var(--text-dark);
+  }
+  .section-header .divider {
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, var(--primary-deep), var(--accent));
+    margin: 16px auto; border-radius: 2px;
+  }
+  .section-header p {
+    color: var(--text-mid); font-size: 15px;
+    max-width: 500px; margin: 0 auto; line-height: 1.7;
+  }
+
+  /* ============================================================
+     ITINERARY HERO — FIXED (photo banner with overlay)
+     ============================================================ */
+  .itinerary-hero {
+    position: relative;
+    min-height: 50vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: url('{{ITINERARY_PHOTO_URL}}') center 60% / cover no-repeat;
+    overflow: hidden;
+  }
+  .itinerary-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,249,245,0.4) 0%, rgba(58,46,62,0.6) 60%, rgba(58,46,62,0.85) 100%);
+  }
+  .itinerary-hero .section-header {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0;
+  }
+  .itinerary-hero .section-header h2 { color: white; }
+  .itinerary-hero .section-header p { color: rgba(255,255,255,0.85); }
+  .itinerary-hero .section-header .divider {
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+  }
+
+  /* ============================================================
+     ITINERARY SECTION — FIXED timeline layout
+     ============================================================ */
+  .itinerary-section {
+    padding: 60px 20px 80px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .day-block {
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .day-num {
+    width: 56px; height: 56px; min-width: 56px;
+    border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: white; font-weight: 700;
+    background: linear-gradient(135deg, var(--primary-deep), #C2185B);
+  }
+  .day-num .d-label { font-size: 10px; letter-spacing: 1px; opacity: 0.85; }
+  .day-num .d-number { font-size: 22px; line-height: 1; font-family: {{FONT_DISPLAY_EN}}; }
+
+  .day-info h3 {
+    font-family: {{FONT_DISPLAY_EN}};
+    font-size: 20px; font-weight: 700; color: var(--text-dark);
+  }
+  .day-info .day-date {
+    font-size: 13px; color: var(--text-mid); margin-top: 2px;
+  }
+
+  .day-timeline {
+    padding-left: 28px;
+    border-left: 2px solid #F0E4E8;
+    display: flex; flex-direction: column; gap: 0;
+  }
+
+  .tl-item {
+    position: relative;
+    padding: 0 0 24px 28px;
+  }
+  .tl-item:last-child { padding-bottom: 0; }
+
+  .tl-item::before {
+    content: '';
+    position: absolute; left: -7px; top: 4px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: white;
+    border: 2.5px solid var(--primary-deep);
+  }
+  .tl-item.food::before { border-color: #E65100; }
+  .tl-item.move::before { border-color: #9E9E9E; background: #E0E0E0; width: 8px; height: 8px; left: -5px; top: 6px; }
+
+  .tl-time {
+    font-size: 12px; font-weight: 700; color: var(--primary-deep);
+    margin-bottom: 3px; letter-spacing: 0.3px;
+  }
+  .tl-item.food .tl-time { color: #E65100; }
+  .tl-item.move .tl-time { color: #9E9E9E; }
+
+  .tl-title {
+    font-size: 15px; font-weight: 600; color: var(--text-dark);
+    margin-bottom: 3px;
+  }
+
+  .tl-desc {
+    font-size: 13px; line-height: 1.7; color: var(--text-mid);
+  }
+
+  .tl-tag {
+    display: inline-block;
+    font-size: 10px; font-weight: 600; padding: 2px 8px;
+    border-radius: 8px; margin-right: 4px; margin-top: 6px;
+  }
+  .tl-tag.cherry { background: #FDE8EF; color: var(--primary-deep); }
+  .tl-tag.eat { background: #FFF3E0; color: #E65100; }
+  .tl-tag.shop { background: #E8EDF8; color: var(--night); }
+  .tl-tag.photo { background: #E8F5E8; color: #2E7D32; }
+  .tl-tag.night { background: #EDE7F6; color: #5E35B1; }
+
+  .day-tip {
+    margin-top: 16px;
+    padding: 14px 18px;
+    background: #FFF9F0;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    font-size: 13px; color: var(--text-mid); line-height: 1.7;
+  }
+  .day-tip strong { color: var(--text-dark); }
+
+  /* ============================================================
+     TIPS SECTION — FIXED (photo bg + overlay + grid)
+     ============================================================ */
+  .tips-section {
+    position: relative;
+    background: url('{{TIPS_PHOTO_URL}}') center / cover no-repeat;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+  }
+  .tips-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(253,232,239,0.88) 0%, rgba(255,240,232,0.92) 100%);
+    z-index: 0;
+  }
+  .tips-section > *:not(.photo-credit) { position: relative; z-index: 1; }
+
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .tip-card {
+    background: white;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+  }
+
+  .tip-card .tip-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+  }
+
+  .tip-card h3 {
+    font-family: {{FONT_DISPLAY_EN}};
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-dark);
+  }
+
+  .tip-card p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text-mid);
+  }
+
+  /* ============================================================
+     PREP HERO — FIXED (photo banner with overlay)
+     ============================================================ */
+  .prep-hero {
+    position: relative;
+    min-height: 50vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: url('{{PREP_PHOTO_URL}}') center 45% / cover no-repeat;
+    overflow: hidden;
+  }
+  .prep-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,249,245,0.3) 0%, rgba(58,46,62,0.55) 50%, rgba(58,46,62,0.85) 100%);
+  }
+  .prep-hero .section-header {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0;
+  }
+  .prep-hero .section-header h2 { color: white; }
+  .prep-hero .section-header p { color: rgba(255,255,255,0.85); }
+  .prep-hero .section-header .divider {
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+  }
+
+  /* ============================================================
+     PREP CHECKLIST SECTION — FIXED timeline + cards
+     ============================================================ */
+  .prep-section {
+    padding: 60px 20px 80px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .prep-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    margin-top: 40px;
+  }
+
+  .prep-phase {
+    position: relative;
+    padding-left: 32px;
+    border-left: 3px solid var(--primary);
+  }
+
+  .prep-phase-label {
+    position: absolute;
+    left: -82px;
+    top: 0;
+    width: 64px;
+    text-align: right;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary-deep);
+    line-height: 1.3;
+  }
+
+  .prep-phase-title {
+    font-family: {{FONT_DISPLAY_EN}};
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+    padding-left: 4px;
+  }
+
+  .prep-phase-title::before {
+    content: '';
+    position: absolute;
+    left: -9px;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    background: var(--primary-deep);
+    border-radius: 50%;
+    border: 3px solid var(--bg);
+  }
+
+  .prep-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .prep-card {
+    background: white;
+    border-radius: 12px;
+    padding: 16px 20px;
+    border: 1px solid #F0E4E8;
+    transition: all 0.2s ease;
+  }
+
+  .prep-card:hover {
+    border-color: var(--primary-deep);
+    box-shadow: 0 4px 16px rgba(232, 114, 154, 0.1);
+  }
+
+  .prep-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .prep-card-icon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .prep-card-icon.app { background: #5B7FFF; }
+  .prep-card-icon.book { background: var(--primary-deep); }
+  .prep-card-icon.buy { background: var(--accent); }
+  .prep-card-icon.info { background: #4CAF50; }
+
+  .prep-card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+
+  .prep-card-body {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text-mid);
+  }
+
+  .prep-card-body strong {
+    color: var(--text-dark);
+  }
+
+  .prep-highlight {
+    display: inline-block;
+    background: var(--primary-light);
+    color: var(--primary-deep);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-top: 6px;
+  }
+
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .app-item {
+    background: #F8F5FF;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .app-item-name {
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 2px;
+  }
+
+  .app-item-use {
+    font-size: 12px;
+    color: var(--text-mid);
+  }
+
+  /* ============================================================
+     FOOTER — FIXED
+     ============================================================ */
+  .footer {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--bg);
+    color: var(--text-mid);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .footer .heart {
+    color: var(--primary-deep);
+    font-size: 18px;
+  }
+
+  /* ============================================================
+     RESPONSIVE — FIXED breakpoints
+     ============================================================ */
+  @media (max-width: 640px) {
+    .spot-cards {
+      grid-template-columns: 1fr;
+    }
+    .forecast-grid {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .forecast-card { min-width: 140px; flex: 1; }
+    .hero { min-height: 90vh; }
+    .forecast-banner { min-height: 80vh; }
+    .map-section { min-height: auto; }
+    .tips-section { min-height: 80vh; }
+    .itinerary-hero, .prep-hero { min-height: 40vh; }
+  }
+
+  /* ============================================================
+     EXTRA CSS — REPLACEABLE (font-specific fixes, etc.)
+     ============================================================ */
+  {{EXTRA_CSS}}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     PARTICLES — Container is fixed, content generated by JS
+     ============================================================ -->
+<div class="petals-container" id="petals"></div>
+
+<!-- ============================================================
+     HERO SECTION
+     ============================================================ -->
+<section class="hero">
+  <div class="hero-overlay"></div>
+  <div class="hero-badge">{{HERO_BADGE}}</div>
+  <h1 class="hero-title">
+    {{HERO_TITLE}}
+  </h1>
+  <p class="hero-sub">{{HERO_SUBTITLE}}</p>
+  <div class="hero-date">
+    {{HERO_DATE_CHIPS}}
+  </div>
+  <div class="scroll-hint">
+    <span>{{HERO_SCROLL_TEXT}}</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+</section>
+
+<!-- ============================================================
+     FORECAST / KEY INFO BANNER
+     ============================================================ -->
+<section class="forecast-banner">
+  <h2>{{FORECAST_TITLE}}</h2>
+  <p>{{FORECAST_SUBTITLE}}</p>
+  <div class="forecast-grid">
+    {{FORECAST_CARDS}}
+  </div>
+
+  <!-- Optional extra content: timeline, outfit tips, etc. -->
+  {{FORECAST_EXTRA}}
+
+  {{FORECAST_PHOTO_CREDIT}}
+</section>
+
+<!-- ============================================================
+     MAP / ATTRACTIONS SECTION
+     ============================================================ -->
+<div class="map-section-wrapper">
+<section class="map-section">
+  <div class="section-header">
+    <h2>{{MAP_TITLE}}</h2>
+    <div class="divider"></div>
+    <p>{{MAP_SUBTITLE}}</p>
+  </div>
+  {{MAP_CONTENT}}
+</section>
+{{MAP_PHOTO_CREDIT}}
+</div>
+
+<!-- ============================================================
+     ITINERARY HERO BANNER
+     ============================================================ -->
+<div class="itinerary-hero">
+  <div class="section-header">
+    <h2>{{ITINERARY_TITLE}}</h2>
+    <div class="divider"></div>
+    <p>{{ITINERARY_SUBTITLE}}</p>
+  </div>
+  {{ITINERARY_PHOTO_CREDIT}}
+</div>
+
+<!-- ============================================================
+     ITINERARY — Day blocks with timeline
+     ============================================================ -->
+<section class="itinerary-section">
+  {{ITINERARY_CONTENT}}
+</section>
+
+<!-- ============================================================
+     TIPS SECTION
+     ============================================================ -->
+<section class="tips-section">
+  <div class="section-header">
+    <h2>{{TIPS_TITLE}}</h2>
+    <div class="divider"></div>
+    {{TIPS_SUBTITLE}}
+  </div>
+  <div class="tips-grid">
+    {{TIPS_CARDS}}
+  </div>
+  {{TIPS_PHOTO_CREDIT}}
+</section>
+
+<!-- ============================================================
+     PREP HERO BANNER
+     ============================================================ -->
+<div class="prep-hero">
+  <div class="section-header">
+    <h2>{{PREP_TITLE}}</h2>
+    <div class="divider"></div>
+    <p>{{PREP_SUBTITLE}}</p>
+  </div>
+  {{PREP_PHOTO_CREDIT}}
+</div>
+
+<!-- ============================================================
+     PREP CHECKLIST
+     ============================================================ -->
+<section class="prep-section">
+  {{PREP_CONTENT}}
+</section>
+
+<!-- ============================================================
+     FOOD SECTION (optional — can be empty)
+     ============================================================ -->
+{{FOOD_SECTION}}
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="footer">
+  {{FOOTER_CONTENT}}
+</footer>
+
+<!-- ============================================================
+     SCRIPTS
+     ============================================================ -->
+<script>
+  // === Particle Generation (REPLACEABLE content, FIXED container) ===
+  {{PARTICLE_JS}}
+
+  // === Interactive Map JavaScript (REPLACEABLE — only if using Leaflet map) ===
+  {{MAP_JS}}
+
+  // === Intersection Observer for fade-in animations (FIXED) ===
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.tip-card, .forecast-card, .day-block, .prep-phase').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1)';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>

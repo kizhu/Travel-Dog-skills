@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yeouido Cherry Blossom Map - Spring 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --sakura-pink: #F8B4C8;
+    --sakura-deep: #E8729A;
+    --sakura-light: #FDE8EF;
+    --sakura-white: #FFF5F8;
+    --petal-blush: #F7A8C4;
+    --leaf-green: #7BB86F;
+    --bark-brown: #8B6F5F;
+    --sky-blue: #C8E6F5;
+    --night-blue: #2C3E6B;
+    --gold-accent: #D4A853;
+    --text-dark: #3A2E3E;
+    --text-mid: #6B5E70;
+    --bg-cream: #FFF9F5;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-cream);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ===== Falling Petals ===== */
+  .petals-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1000;
+    overflow: hidden;
+  }
+
+  .petal {
+    position: absolute;
+    top: -40px;
+    width: 14px;
+    height: 14px;
+    background: var(--sakura-pink);
+    border-radius: 50% 0 50% 50%;
+    opacity: 0.6;
+    animation: fall linear infinite;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(-40px) rotate(0deg) translateX(0); opacity: 0; }
+    10% { opacity: 0.7; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(100vh) rotate(720deg) translateX(80px); opacity: 0; }
+  }
+
+  /* ===== Photo Credits ===== */
+  .photo-credit {
+    position: absolute;
+    bottom: 12px;
+    right: 16px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    z-index: 2;
+    text-decoration: none;
+  }
+  .photo-credit:hover { color: rgba(255,255,255,0.8); }
+
+  /* ===== Hero Section ===== */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: url('https://images.unsplash.com/photo-1485186337913-a42c84d7ffcc?w=1920&q=80&auto=format') center/cover no-repeat;
+    padding: 40px 20px;
+    overflow: hidden;
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(253,232,239,0.82) 0%, rgba(255,249,245,0.88) 50%, rgba(255,255,255,0.95) 100%);
+    z-index: 1;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    left: -100px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(248,180,200,0.3) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 8s ease-in-out infinite;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px;
+    right: -80px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(200,230,245,0.3) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 10s ease-in-out infinite reverse;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(30px, -20px); }
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--sakura-deep), var(--gold-accent));
+    color: white;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    padding: 8px 24px;
+    border-radius: 30px;
+    margin-bottom: 32px;
+    position: relative;
+    z-index: 3;
+    animation: fadeUp 1s ease-out;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--text-dark);
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.2s both;
+  }
+
+  .hero-title .highlight {
+    background: linear-gradient(135deg, var(--sakura-deep) 30%, var(--gold-accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: clamp(16px, 2.5vw, 22px);
+    color: var(--text-mid);
+    margin-top: 20px;
+    font-weight: 300;
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.4s both;
+  }
+
+  .hero-date {
+    margin-top: 32px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.6s both;
+  }
+
+  .date-chip {
+    background: white;
+    border: 1.5px solid var(--sakura-pink);
+    padding: 10px 22px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--sakura-deep);
+    box-shadow: 0 4px 20px rgba(232,114,154,0.1);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-mid);
+    font-size: 13px;
+    z-index: 2;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  .scroll-hint svg {
+    width: 24px;
+    height: 24px;
+    stroke: var(--sakura-deep);
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== Forecast Banner ===== */
+  .forecast-banner {
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1657073025942-55287e04c0d2?w=1920&q=80&auto=format') center 40% / cover no-repeat;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+  }
+  .forecast-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(44,62,107,0.75) 0%, rgba(74,63,107,0.82) 100%);
+    z-index: 0;
+  }
+  .forecast-banner > *:not(.photo-credit) { position: relative; z-index: 1; }
+
+  .forecast-banner h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 44px);
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .forecast-banner p {
+    font-size: clamp(15px, 2vw, 18px);
+    opacity: 0.85;
+    max-width: 700px;
+    margin: 0 auto 48px;
+    line-height: 1.8;
+  }
+
+  .forecast-grid {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: nowrap;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .forecast-card {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 20px;
+    padding: 32px 40px;
+    backdrop-filter: blur(12px);
+    min-width: 180px;
+  }
+
+  .forecast-card .label {
+    font-size: 13px;
+    opacity: 0.7;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .forecast-card .value {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 3.5vw, 34px);
+    font-weight: 700;
+    margin-top: 10px;
+    color: var(--sakura-pink);
+  }
+
+  .forecast-card .note {
+    font-size: 13px;
+    opacity: 0.6;
+    margin-top: 6px;
+  }
+
+  /* Bloom Timeline */
+  .bloom-timeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    max-width: 700px;
+    margin: 40px auto 0;
+    position: relative;
+  }
+  .bloom-timeline::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0; right: 0;
+    height: 2px;
+    background: rgba(255,255,255,0.2);
+    transform: translateY(-50%);
+  }
+  .bloom-stage {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    padding: 0 6px;
+  }
+  .bloom-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    border: 2px solid rgba(255,255,255,0.5);
+    margin: 0 auto 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .bloom-stage.active .bloom-dot {
+    background: var(--sakura-pink);
+    border-color: white;
+    box-shadow: 0 0 12px rgba(248,180,200,0.6);
+  }
+  .bloom-stage.highlight .bloom-dot {
+    width: 18px; height: 18px;
+    background: #FFD700;
+    border-color: white;
+    box-shadow: 0 0 16px rgba(255,215,0,0.5);
+  }
+  .bloom-date {
+    font-size: 13px;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 2px;
+  }
+  .bloom-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+  }
+  .bloom-stage.active .bloom-label { color: var(--sakura-pink); }
+  .bloom-stage.highlight .bloom-label {
+    color: #FFD700;
+    font-weight: 600;
+  }
+
+  /* Outfit Tips */
+  .outfit-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: 740px;
+    margin: 36px auto 0;
+  }
+  .outfit-card {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 16px 20px;
+    backdrop-filter: blur(10px);
+    flex: 1;
+    min-width: 160px;
+    max-width: 240px;
+  }
+  .outfit-card .outfit-icon {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sakura-pink);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .outfit-card .outfit-text {
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* ===== Map Section Wrapper ===== */
+  .map-section-wrapper {
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1493084607638-3ebe6bb51264?w=1920&q=80&auto=format') center 30% / cover no-repeat;
+  }
+  .map-section-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,249,245,0.92) 0%, rgba(255,249,245,0.85) 50%, rgba(255,249,245,0.92) 100%);
+  }
+  .map-section-wrapper .map-section {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== Map Section ===== */
+  .map-section {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 20px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .map-container {
+    display: flex;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.10);
+    border: 1.5px solid rgba(248,180,200,0.3);
+    background: white;
+    height: 85vh;
+    min-height: 600px;
+    max-height: 900px;
+  }
+
+  /* Left Panel */
+  .map-panel {
+    width: 440px;
+    min-width: 440px;
+    overflow-y: auto;
+    border-right: 1px solid #f0e8ec;
+    background: #FEFBFC;
+  }
+
+  .map-panel::-webkit-scrollbar { width: 5px; }
+  .map-panel::-webkit-scrollbar-thumb { background: var(--sakura-pink); border-radius: 4px; }
+  .map-panel::-webkit-scrollbar-track { background: transparent; }
+
+  /* Hotel header */
+  .panel-hotel {
+    padding: 20px 24px;
+    background: linear-gradient(135deg, #E8F5E8, #F0FAF0);
+    border-bottom: 1px solid #C8E0C8;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .panel-hotel:hover { background: linear-gradient(135deg, #DCF0DC, #E4F5E4); }
+
+  .panel-hotel-icon {
+    width: 44px; height: 44px; min-width: 44px;
+    border-radius: 12px;
+    background: #4CAF50;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .panel-hotel-icon svg { width: 22px; height: 22px; fill: white; }
+
+  .panel-hotel-info { flex: 1; }
+  .panel-hotel-label { font-size: 10px; font-weight: 700; color: #4CAF50; letter-spacing: 1.5px; margin-bottom: 2px; }
+  .panel-hotel-name { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; color: var(--text-dark); }
+  .panel-hotel-sub { font-size: 12px; color: var(--text-mid); margin-top: 1px; }
+
+  /* Zone titles */
+  .panel-zone-title {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 16px 24px 10px;
+    color: var(--text-dark);
+    background: #FEFBFC;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    border-bottom: 1px solid #f0e8ec;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-zone-title .zone-dot {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+  }
+
+  /* Spot cards in panel */
+  .panel-card {
+    padding: 18px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-bottom: 1px solid #f5f0f2;
+    position: relative;
+  }
+  .panel-card:hover { background: #FFF5F8; }
+  .panel-card.active { background: #FDE8EF; }
+  .panel-card.active::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 4px; background: var(--sakura-deep); border-radius: 0 2px 2px 0;
+  }
+
+  .panel-card-head {
+    display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px;
+  }
+  .panel-card-num {
+    width: 30px; height: 30px; min-width: 30px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: white; margin-top: 1px;
+  }
+  .panel-card-num.walk { background: var(--sakura-deep); }
+  .panel-card-num.metro { background: var(--night-blue); }
+  .panel-card-num.bonus { background: var(--gold-accent); }
+  .panel-card-num.hidden { background: #2E7D32; }
+  .panel-card-num.food { background: #E65100; }
+
+  .panel-card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px; font-weight: 700; color: var(--text-dark); line-height: 1.3;
+  }
+  .panel-card-title-en {
+    font-size: 11px; color: var(--text-mid); margin-top: 2px; font-weight: 400;
+  }
+
+  .panel-card-tags {
+    display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .panel-card-tag {
+    font-size: 11px; padding: 3px 10px; border-radius: 12px; font-weight: 500;
+  }
+  .panel-card-tag.walk { background: #FDE8EF; color: var(--sakura-deep); }
+  .panel-card-tag.metro { background: #E8EDF8; color: var(--night-blue); }
+  .panel-card-tag.bonus { background: #FDF3E0; color: #B8860B; }
+  .panel-card-tag.hidden { background: #E8F5E8; color: #2E7D32; }
+  .panel-card-tag.food { background: #FFF3E0; color: #E65100; }
+
+  .panel-card-desc {
+    font-size: 13px; line-height: 1.7; color: var(--text-mid); margin-bottom: 12px;
+  }
+
+  /* Distance + transit info bar */
+  .panel-card-route {
+    display: flex; flex-wrap: wrap; gap: 6px 14px;
+    padding: 10px 14px;
+    background: #F9F6F7;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .route-item {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--text-dark); font-weight: 500;
+  }
+  .route-item svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .route-item .route-label { color: var(--text-mid); font-weight: 400; }
+
+  /* Meta row */
+  .panel-card-meta {
+    display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-mid);
+  }
+  .panel-card-meta .meta-item { display: flex; align-items: center; gap: 4px; }
+  .panel-card-meta svg { width: 13px; height: 13px; flex-shrink: 0; opacity: 0.6; }
+
+  /* Nav button */
+  .panel-card-nav {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-top: 10px; font-size: 12px; font-weight: 500;
+    color: var(--sakura-deep); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .panel-card-nav:hover { color: var(--night-blue); }
+  .panel-card-nav svg { width: 12px; height: 12px; }
+
+  /* Map Right Side */
+  .map-wrapper { flex: 1; position: relative; }
+  #cherry-map { width: 100%; height: 100%; }
+
+  /* Custom Leaflet popup */
+  .leaflet-popup-content-wrapper {
+    border-radius: 14px !important;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.15) !important;
+    padding: 0 !important;
+  }
+  .leaflet-popup-content { margin: 0 !important; min-width: 220px; max-width: 280px; }
+  .popup-inner { padding: 14px 16px; }
+  .popup-inner .popup-zone { font-size: 11px; font-weight: 600; letter-spacing: 1px; margin-bottom: 3px; }
+  .popup-inner .popup-zone.walk { color: var(--sakura-deep); }
+  .popup-inner .popup-zone.metro { color: var(--night-blue); }
+  .popup-inner .popup-zone.bonus { color: var(--gold-accent); }
+  .popup-inner .popup-zone.hotel { color: var(--leaf-green); }
+  .popup-inner .popup-zone.hidden { color: #2E7D32; }
+  .popup-inner .popup-zone.food { color: #E65100; }
+  .popup-inner .popup-name { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 2px; }
+  .popup-inner .popup-dist { font-size: 12px; color: var(--sakura-deep); font-weight: 500; margin-bottom: 6px; }
+  .popup-inner .popup-desc { font-size: 12px; line-height: 1.6; color: var(--text-mid); margin-bottom: 10px; }
+  .popup-inner .popup-nav {
+    display: inline-block; font-size: 12px; color: white; background: var(--sakura-deep);
+    padding: 5px 14px; border-radius: 20px; text-decoration: none; font-weight: 500;
+  }
+  .popup-inner .popup-nav:hover { background: var(--night-blue); }
+
+  /* Map Legend inside map */
+  .map-legend-overlay {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 800;
+    display: flex; gap: 14px; background: rgba(255,255,255,0.95);
+    padding: 7px 18px; border-radius: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    font-size: 12px; color: var(--text-mid);
+  }
+  .map-legend-overlay span { display: flex; align-items: center; gap: 5px; }
+  .map-legend-overlay .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    .map-container { flex-direction: column; height: auto; max-height: none; }
+    .map-panel { width: 100%; min-width: 100%; max-height: 50vh; border-right: none; border-bottom: 1px solid #f0e8ec; }
+    .map-wrapper { height: 400px; }
+  }
+
+  /* Section header (reused) */
+  .section-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .section-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 900;
+    font-variant-numeric: lining-nums;
+    color: var(--text-dark);
+  }
+  .section-header .divider {
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, var(--sakura-deep), var(--gold-accent));
+    margin: 16px auto; border-radius: 2px;
+  }
+  .section-header p {
+    color: var(--text-mid); font-size: 15px;
+    max-width: 500px; margin: 0 auto; line-height: 1.7;
+  }
+
+  /* ===== Itinerary Hero ===== */
+  .itinerary-hero {
+    position: relative;
+    min-height: 50vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: url('https://images.unsplash.com/photo-1688171200066-2418f29abcf9?w=1920&q=80&auto=format') center 60% / cover no-repeat;
+    overflow: hidden;
+  }
+  .itinerary-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,249,245,0.4) 0%, rgba(58,46,62,0.6) 60%, rgba(58,46,62,0.85) 100%);
+  }
+  .itinerary-hero .section-header {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0;
+  }
+  .itinerary-hero .section-header h2 { color: white; font-size: clamp(26px, 3.5vw, 36px); }
+  .prep-hero .section-header h2 { font-size: clamp(26px, 3.5vw, 36px); }
+  .itinerary-hero .section-header p { color: rgba(255,255,255,0.85); }
+  .itinerary-hero .section-header .divider {
+    background: linear-gradient(90deg, var(--sakura-pink), var(--gold-accent));
+  }
+
+  /* ===== Itinerary Section ===== */
+  .itinerary-section {
+    padding: 60px 20px 80px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .day-block {
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .day-num {
+    width: 56px; height: 56px; min-width: 56px;
+    border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: white; font-weight: 700;
+    background: linear-gradient(135deg, var(--sakura-deep), #C2185B);
+  }
+  .day-num .d-label { font-size: 10px; letter-spacing: 1px; opacity: 0.85; }
+  .day-num .d-number { font-size: 22px; line-height: 1; font-family: 'Playfair Display', serif; }
+
+  .day-info h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 700; color: var(--text-dark);
+  }
+  .day-info .day-date {
+    font-size: 13px; color: var(--text-mid); margin-top: 2px;
+  }
+
+  .day-timeline {
+    padding-left: 28px;
+    border-left: 2px solid #F0E4E8;
+    display: flex; flex-direction: column; gap: 0;
+  }
+
+  .tl-item {
+    position: relative;
+    padding: 0 0 24px 28px;
+  }
+  .tl-item:last-child { padding-bottom: 0; }
+
+  .tl-item::before {
+    content: '';
+    position: absolute; left: -7px; top: 4px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: white;
+    border: 2.5px solid var(--sakura-deep);
+  }
+  .tl-item.food::before { border-color: #E65100; }
+  .tl-item.move::before { border-color: #9E9E9E; background: #E0E0E0; width: 8px; height: 8px; left: -5px; top: 6px; }
+
+  .tl-time {
+    font-size: 12px; font-weight: 700; color: var(--sakura-deep);
+    margin-bottom: 3px; letter-spacing: 0.3px;
+  }
+  .tl-item.food .tl-time { color: #E65100; }
+  .tl-item.move .tl-time { color: #9E9E9E; }
+
+  .tl-title {
+    font-size: 15px; font-weight: 600; color: var(--text-dark);
+    margin-bottom: 3px;
+  }
+
+  .tl-desc {
+    font-size: 13px; line-height: 1.7; color: var(--text-mid);
+  }
+
+  .tl-tag {
+    display: inline-block;
+    font-size: 10px; font-weight: 600; padding: 2px 8px;
+    border-radius: 8px; margin-right: 4px; margin-top: 6px;
+  }
+  .tl-tag.cherry { background: #FDE8EF; color: var(--sakura-deep); }
+  .tl-tag.eat { background: #FFF3E0; color: #E65100; }
+  .tl-tag.shop { background: #E8EDF8; color: var(--night-blue); }
+  .tl-tag.photo { background: #E8F5E8; color: #2E7D32; }
+  .tl-tag.night { background: #EDE7F6; color: #5E35B1; }
+
+  .day-tip {
+    margin-top: 16px;
+    padding: 14px 18px;
+    background: #FFF9F0;
+    border-left: 3px solid var(--gold-accent);
+    border-radius: 0 10px 10px 0;
+    font-size: 13px; color: var(--text-mid); line-height: 1.7;
+  }
+  .day-tip strong { color: var(--text-dark); }
+
+  /* ===== Tips Section ===== */
+  .tips-section {
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1771754337677-a3c7656aeb2c?w=1920&q=80&auto=format') center / cover no-repeat;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+  }
+  .tips-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(253,232,239,0.88) 0%, rgba(255,240,232,0.92) 100%);
+    z-index: 0;
+  }
+  .tips-section > *:not(.photo-credit) { position: relative; z-index: 1; }
+
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .tip-card {
+    background: white;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+  }
+
+  .tip-card .tip-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+  }
+
+  .tip-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-dark);
+  }
+
+  .tip-card p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text-mid);
+  }
+
+  /* ===== Prep Hero ===== */
+  .prep-hero {
+    position: relative;
+    min-height: 50vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: url('https://images.unsplash.com/photo-1570365473297-4a454f76ff0e?w=1920&q=80&auto=format') center 45% / cover no-repeat;
+    overflow: hidden;
+  }
+  .prep-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,249,245,0.3) 0%, rgba(58,46,62,0.55) 50%, rgba(58,46,62,0.85) 100%);
+  }
+  .prep-hero .section-header {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0;
+  }
+  .prep-hero .section-header h2 { color: white; font-size: clamp(26px, 3.5vw, 36px); }
+  .prep-hero .section-header p { color: rgba(255,255,255,0.85); }
+  .prep-hero .section-header .divider {
+    background: linear-gradient(90deg, var(--sakura-pink), var(--gold-accent));
+  }
+
+  /* ===== Prep Checklist Section ===== */
+  .prep-section {
+    padding: 60px 20px 80px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .prep-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    margin-top: 40px;
+  }
+
+  .prep-phase {
+    position: relative;
+    padding-left: 32px;
+    border-left: 3px solid var(--sakura-pink);
+  }
+
+  .prep-phase-label {
+    position: absolute;
+    left: -82px;
+    top: 0;
+    width: 64px;
+    text-align: right;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sakura-deep);
+    line-height: 1.3;
+  }
+
+  .prep-phase-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+    padding-left: 4px;
+  }
+
+  .prep-phase-title::before {
+    content: '';
+    position: absolute;
+    left: -9px;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    background: var(--sakura-deep);
+    border-radius: 50%;
+    border: 3px solid var(--bg-cream);
+  }
+
+  .prep-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .prep-card {
+    background: white;
+    border-radius: 12px;
+    padding: 16px 20px;
+    border: 1px solid #F0E4E8;
+    transition: all 0.2s ease;
+  }
+
+  .prep-card:hover {
+    border-color: var(--sakura-deep);
+    box-shadow: 0 4px 16px rgba(232, 114, 154, 0.1);
+  }
+
+  .prep-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .prep-card-icon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .prep-card-icon.app { background: #5B7FFF; }
+  .prep-card-icon.book { background: var(--sakura-deep); }
+  .prep-card-icon.buy { background: var(--gold-accent); }
+  .prep-card-icon.info { background: #4CAF50; }
+
+  .prep-card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+
+  .prep-card-body {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text-mid);
+  }
+
+  .prep-card-body strong {
+    color: var(--text-dark);
+  }
+
+  .prep-highlight {
+    display: inline-block;
+    background: var(--sakura-light);
+    color: var(--sakura-deep);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-top: 6px;
+  }
+
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .app-item {
+    background: #F8F5FF;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .app-item-name {
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 2px;
+  }
+
+  .app-item-use {
+    font-size: 12px;
+    color: var(--text-mid);
+  }
+
+  /* ===== Footer ===== */
+  .footer {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--bg-cream);
+    color: var(--text-mid);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .footer .heart {
+    color: var(--sakura-deep);
+    font-size: 18px;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 640px) {
+    .spot-cards {
+      grid-template-columns: 1fr;
+    }
+    .forecast-grid {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .forecast-card { min-width: 140px; flex: 1; }
+    .hero { min-height: 90vh; }
+    .forecast-banner { min-height: 80vh; }
+    .map-section { min-height: auto; }
+    .tips-section { min-height: 80vh; }
+    .itinerary-hero, .prep-hero { min-height: 40vh; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Falling Petals -->
+<div class="petals-container" id="petals"></div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-overlay"></div>
+  <div class="hero-badge">KIZHU'S CHERRY BLOSSOM MAP - 2026</div>
+  <h1 class="hero-title">
+    Yeouido<br><span class="highlight">Cherry Blossom Map</span>
+  </h1>
+  <p class="hero-sub">Seoul Yeouido Cherry Blossom Guide - 서울 여의도 벚꽃 가이드</p>
+  <div class="hero-date">
+    <span class="date-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;vertical-align:-3px;margin-right:4px"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Apr 6 - Apr 10</span>
+    <span class="date-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;vertical-align:-3px;margin-right:4px"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg> Expected Full Bloom</span>
+    <span class="date-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;vertical-align:-3px;margin-right:4px"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Seoul, Korea</span>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll to Explore</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+</section>
+
+<!-- Forecast Banner -->
+<section class="forecast-banner">
+  <h2>2026 Seoul Cherry Blossom Forecast</h2>
+  <p>According to the Korea Meteorological Administration, Seoul's cherry blossoms are expected to start blooming around April 3, 2026, reaching full bloom about one week later. Your trip (Apr 6-10) falls perfectly within the peak viewing window!</p>
+  <div class="forecast-grid">
+    <div class="forecast-card">
+      <div class="label">First Bloom</div>
+      <div class="value">Apr 3</div>
+      <div class="note">Estimated</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">Full Bloom</div>
+      <div class="value">Apr 7-12</div>
+      <div class="note">~1 week after first bloom</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">Yeouido Festival</div>
+      <div class="value">Apr 6-15</div>
+      <div class="note">Expected dates</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">Temperature</div>
+      <div class="value">12-15°C</div>
+      <div class="note">Daytime / Night 3-5°C</div>
+    </div>
+  </div>
+
+  <a class="photo-credit" href="https://unsplash.com/@munirrani" target="_blank">Photo: Munir Rani / Unsplash</a>
+</section>
+
+<!-- Interactive Map -->
+<div class="map-section-wrapper">
+<section class="map-section">
+  <div class="section-header">
+    <h2>Attractions Map</h2>
+    <div class="divider"></div>
+    <p>Click a spot on the left panel to locate it on the map</p>
+  </div>
+  <div class="map-container">
+    <!-- Left Panel -->
+    <div class="map-panel" id="map-panel"></div>
+    <!-- Right Map -->
+    <div class="map-wrapper">
+      <div id="cherry-map"></div>
+      <div class="map-legend-overlay">
+        <span><i class="dot" style="background:#4CAF50"></i> Hotel</span>
+        <span><i class="dot" style="background:#E8729A"></i> Walking</span>
+        <span><i class="dot" style="background:#2C3E6B"></i> Metro</span>
+        <span><i class="dot" style="background:#2E7D32"></i> Hidden Gem</span>
+        <span><i class="dot" style="background:#E65100"></i> Food</span>
+        <span><i class="dot" style="background:#D4A853"></i> Recommended</span>
+      </div>
+    </div>
+  </div>
+</section>
+  <a class="photo-credit" href="https://unsplash.com/@abbiebernet" target="_blank" style="z-index:1">Photo: Abbie Bernet / Unsplash</a>
+</div>
+
+<!-- Itinerary Hero -->
+<div class="itinerary-hero">
+  <div class="section-header">
+    <h2>4-Day Itinerary</h2>
+    <div class="divider"></div>
+    <p>Arrive Apr 6 noon - Depart Apr 10 afternoon - Weekdays avoid 60% of crowds - Smart timing + routes + elevated experiences</p>
+  </div>
+  <a class="photo-credit" href="https://unsplash.com/@justinzhu" target="_blank">Photo: Justin Zhu / Unsplash</a>
+</div>
+
+<!-- Itinerary -->
+<section class="itinerary-section">
+
+  <!-- Day 1 -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">1</span></div>
+      <div class="day-info">
+        <h3>Arrival Day - First Blossoms + Sunset from Above</h3>
+        <div class="day-date">Apr 6 (Sun) - Arriving afternoon</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">12:00 - 13:30</div>
+        <div class="tl-title">Check in at Hotel, Lunch at The Hyundai Seoul</div>
+        <div class="tl-desc">Drop off luggage, walk 5 min to The Hyundai. B1 level: Hao'Sum dim sum or Layered scones (get a queue number first, then browse). 5F rooftop garden for photos.</div>
+        <span class="tl-tag eat">Lunch</span>
+        <span class="tl-tag shop">Shopping</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">14:00 - 16:00</div>
+        <div class="tl-title">Yeouido Hangang Park - Your First Cherry Blossoms</div>
+        <div class="tl-desc">Walk 8 min south from the mall to the riverside. Rent a Ttareungi bike (~$1/hr) and ride along the river, or do as Koreans do: spread a mat under the cherry trees with fried chicken and beer for a picnic. Your first sight of Seoul's blossoms.</div>
+        <span class="tl-tag cherry">Cherry Blossoms</span>
+        <span class="tl-tag photo">Cycling/Picnic</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">16:30 - 17:30</div>
+        <div class="tl-title">Han River Cherry Blossom Cruise - Sunset Route</div>
+        <div class="tl-desc">Depart from Hangang Park pier (5-min walk). Take the Magic Hour sunset cruise. See both banks of pink blossoms + golden sunset from the water -- this angle completely avoids ground-level crowds and is the most magical way to experience Yeouido.</div>
+        <span class="tl-tag cherry">Cruise Viewing</span>
+        <span class="tl-tag photo">Sunset</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">18:00 - 19:00</div>
+        <div class="tl-title">Eunho Sikdang - Oxtail Soup Since 1932</div>
+        <div class="tl-desc">Head back toward the hotel, 7-min walk to this four-generation restaurant. A steaming bowl of oxtail soup to warm up after the evening chill. ~$17, designated as a Seoul "Future Heritage" site.</div>
+        <span class="tl-tag eat">Dinner - ~$17</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">19:30 - 20:30</div>
+        <div class="tl-title">VVERTIGO Rooftop Bar - Night Blossoms from Above</div>
+        <div class="tl-desc">Conrad Seoul 9F rooftop bar, walking distance from your hotel. Sip a drink while gazing down at Yeouido's night scenery and cherry blossom-lit streets -- a completely different dimension from ground-level viewing.</div>
+        <span class="tl-tag night">Rooftop Bar</span>
+        <span class="tl-tag photo">Aerial View</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">21:00 - 22:00</div>
+        <div class="tl-title">Yunjung-ro Late Night Walk - Quiet After the Festival</div>
+        <div class="tl-desc">After 9 PM, the festival crowds disperse, but street lights still illuminate 1,886 cherry trees. No vendors, no performances -- just you and a quiet pink tunnel. This is the privilege of staying in Yeouido; everyone else has caught the last metro home.</div>
+        <span class="tl-tag cherry">Late Night Blossoms</span>
+        <span class="tl-tag night">Exclusive</span>
+      </div>
+    </div>
+    <div class="day-tip">
+      <strong>Crowd-Avoiding Tips:</strong> The cruise lets you see blossoms from the water with zero crowds. VVERTIGO gives you an aerial perspective. Yunjung-ro after 9 PM empties out like a private garden. After checking in, download Naver Map (Google Maps can't navigate in Korea). Use Uber for taxis.
+    </div>
+  </div>
+
+  <!-- Day 2 -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">2</span></div>
+      <div class="day-info">
+        <h3>Dawn Solo Session + Mapo Hidden Gems</h3>
+        <div class="day-date">Apr 7 (Mon) - First day of full bloom</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">05:30 - 07:00</div>
+        <div class="tl-title">Yunjung-ro at Dawn - The Entire Tunnel to Yourself</div>
+        <div class="tl-desc">Today is the predicted first day of full bloom. Leave at 5:30 AM, 15-min walk to Yunjung-ro. Sunrise is ~6:10 AM -- sunlight hits the blossoms from the east, creating a golden-pink glow you'll never see in daylight. Walk the less-known northern side behind the National Assembly, where 30-40 year-old trees weave into a cathedral-like canopy. The ultimate advantage of staying in Yeouido -- people in Myeongdong are still asleep.</div>
+        <span class="tl-tag cherry">Exclusive Viewing</span>
+        <span class="tl-tag photo">Golden Dawn Light</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">07:30 - 08:30</div>
+        <div class="tl-title">Back to Hotel / Convenience Store Breakfast</div>
+        <div class="tl-desc">Head back for a nap, or grab coffee + sandwich at a convenience store. CU and GS25 are everywhere.</div>
+        <span class="tl-tag eat">Breakfast</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">09:30 - 10:30</div>
+        <div class="tl-title">Neungdong Minari - Michelin Bib Gourmand</div>
+        <div class="tl-desc">10-min walk from hotel. Michelin Bib Gourmand recommended. Their signature celery beef bone soup is refreshingly savory, and the raw beef bibimbap is exceptional. ~$12/person -- incredible value for Michelin quality.</div>
+        <span class="tl-tag eat">Brunch - Bib Gourmand - ~$12</span>
+      </div>
+      <div class="tl-item move">
+        <div class="tl-time">11:00</div>
+        <div class="tl-title">Taxi across Mapo Bridge to Mapo District (~10 min)</div>
+        <div class="tl-desc"></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">11:15 - 12:30</div>
+        <div class="tl-title">Seonyudo Park - A Pink Island in the Han River</div>
+        <div class="tl-desc">An island park in the middle of the Han River. A former water treatment plant turned eco-park -- the contrast of abandoned industrial pools with cherry blossoms is stunning. Limited space naturally controls crowds. The view of the entire island from Seonyu Bridge is breathtaking.</div>
+        <span class="tl-tag cherry">Cherry Blossoms</span>
+        <span class="tl-tag photo">Hidden Gem</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">12:45 - 14:00</div>
+        <div class="tl-title">Gyeongui Line Forest - Cherry Blossoms on Abandoned Rails</div>
+        <div class="tl-desc">10-min taxi to the Gongdeok section. An abandoned railway turned urban greenway with cherry blossom corridors on both sides. The adjacent "Gyeongui Line Book Street" lets you borrow books to read under the trees. Quiet on Mondays since it's in a business district.</div>
+        <span class="tl-tag cherry">Cherry Blossoms</span>
+        <span class="tl-tag photo">Artistic Vibe</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">14:00 - 15:00</div>
+        <div class="tl-title">Mangwon Market - Street Food with Local Character</div>
+        <div class="tl-desc">Walk to Mangwon Market (near Line 6 Mangwon Station). More local than Namdaemun: sweet-spicy fried chicken (~$4), brown sugar rice cakes (~$2), handmade knife-cut noodles (~$5). This is the real taste of Seoul.</div>
+        <span class="tl-tag eat">Market Snacks - ~$4-12</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">15:30 - 16:30</div>
+        <div class="tl-title">Mangwon-dong Cherry Blossom Tunnel - Residential Secret</div>
+        <div class="tl-desc">10-min walk from the market to Mangwon-dong Huiujeong-ro. A cherry and plum blossom tunnel hidden in a residential area -- no tourists, just local residents walking their dogs.</div>
+        <span class="tl-tag cherry">Secret Spot</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">17:00 - 18:00</div>
+        <div class="tl-title">Mapo Saebit Culture Forest - Sunset Facing Yeouido</div>
+        <div class="tl-desc">5-min taxi to a new park built on a former power station. Look across the river at Yeouido -- cherry blossoms + Han River + city skyline. Locals call the sunset view here "magical." Virtually no tourists.</div>
+        <span class="tl-tag cherry">Cherry Blossoms</span>
+        <span class="tl-tag photo">Stunning Sunset</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">18:30 - 20:00</div>
+        <div class="tl-title">Mapo BBQ Alley - Korean Charcoal BBQ</div>
+        <div class="tl-desc">Taxi to the famous "Mapo BBQ Street" near Gongdeok Station. 20+ year-old restaurants using charcoal to grill pork ribs with secret marinades and smoky flavors. Order pork skirt meat (galmaegi-sal) + doenjang-jjigae for the classic combo.</div>
+        <span class="tl-tag eat">Dinner - BBQ - ~$12-19</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">20:30 - 22:00</div>
+        <div class="tl-title">Yeonnam-dong Cherry Blossom Lanes - Cafe Street Stroll</div>
+        <div class="tl-desc">Walk from the BBQ spot to Yeonnam-dong. Donggyo-ro 41-gil is lined with cherry trees, flanked by indie cafes and wine bars. Find a seat, order a drink, and enjoy the way Seoul's young crowd spends their evenings.</div>
+        <span class="tl-tag cherry">Night Blossoms</span>
+        <span class="tl-tag night">Artsy Nightlife</span>
+      </div>
+    </div>
+    <div class="day-tip">
+      <strong>Crowd-Avoiding Tips:</strong> The 5:30 AM dawn session at Yunjung-ro is your biggest trump card -- you live next door, zero commute. Walk the northern side behind the National Assembly, not the KBS end (most crowded with vendors). Mangwon Market is quieter in the morning with fresher ingredients. Note: Mipildam is closed on Mondays; BBQ Alley is open daily.
+    </div>
+  </div>
+
+  <!-- Day 3 -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">3</span></div>
+      <div class="day-info">
+        <h3>Royal Palace Blossoms + Gwangjang Market + Jazz Night</h3>
+        <div class="day-date">Apr 8 (Tue) - Gyeongbokgung closed, so Changgyeonggung (even better!)</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">09:00 - 11:00</div>
+        <div class="tl-title">Changgyeonggung Palace - Densest Blossoms, Fewest Tourists</div>
+        <div class="tl-desc">Gyeongbokgung is closed on Tuesdays, but Changgyeonggung is the hidden winner -- it has the highest cherry blossom density of all five royal palaces, yet the fewest visitors. Free entry when wearing hanbok. Cherry trees planted during the Japanese colonial period remain in extraordinary density. The nearby Changdeokgung Secret Garden (limited capacity, advance booking on official website required) is also worth seeing.</div>
+        <span class="tl-tag cherry">Palace Blossoms</span>
+        <span class="tl-tag photo">Free with Hanbok</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">11:30 - 12:30</div>
+        <div class="tl-title">Samcheongdong Sujebi - Amazing for ~$7</div>
+        <div class="tl-desc">15-min walk from Changgyeonggung to Samcheong-dong. Pumpkin clam sujebi (hand-torn noodle soup), with a wonderfully sweet broth. The menu has only a few items -- sujebi + scallion pancake, simple but stunning. ~$7/person.</div>
+        <span class="tl-tag eat">Lunch - ~$7</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">13:00 - 14:30</div>
+        <div class="tl-title">Gwangjang Market - Century-Old Street Food</div>
+        <div class="tl-desc">Korea's first permanent market since 1905. Must-try: mung bean pancakes (~$4), "addictive" mayak gimbap (~$2), raw beef tartare with egg yolk and pear (~$12). Sit at the counter stalls for the best atmosphere. "Sunhee's" lets you try everything in one place. Weekday afternoons are least crowded.</div>
+        <span class="tl-tag eat">Market Food - ~$2-12</span>
+        <span class="tl-tag photo">Century-Old Market</span>
+      </div>
+      <div class="tl-item move">
+        <div class="tl-time">15:00</div>
+        <div class="tl-title">Metro to Jamsil Station (~25 min)</div>
+        <div class="tl-desc">Line 1 Jongno 5-ga, transfer to Line 2, Jamsil Station Exit 10</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">15:30 - 17:30</div>
+        <div class="tl-title">Seokchon Lake - Cherry Blossoms Under Lotte Tower</div>
+        <div class="tl-desc">Twin lakes surrounded by thousands of cherry trees, with the 555m Lotte World Tower as backdrop. A full loop takes ~40 min. Weekday afternoons are far less crowded than weekends. The cherry blossom reflection on the lake is a composition you won't find at Yeouido -- a must-photograph.</div>
+        <span class="tl-tag cherry">Cherry Blossoms</span>
+        <span class="tl-tag photo">Skyline + Reflection</span>
+      </div>
+      <div class="tl-item move">
+        <div class="tl-time">18:00</div>
+        <div class="tl-title">Taxi to Itaewon (~20 min)</div>
+        <div class="tl-desc"></div>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">18:30 - 20:30</div>
+        <div class="tl-title">Mosu Seoul or Zero Complex - Michelin Fine Dining</div>
+        <div class="tl-desc">If you managed to book Mosu Seoul (2 stars), tonight is the culinary highlight of the trip. If not, no regrets -- Zero Complex (1 star) uses French techniques with Korean ingredients, and their natural wine pairing is outstanding. No Michelin reservation at all? Just find a local spot in Itaewon -- equally memorable.</div>
+        <span class="tl-tag eat">Dinner - Michelin Stars</span>
+        <span class="tl-tag night">Highlight</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">21:00 - 22:30</div>
+        <div class="tl-title">All That Jazz - Seoul's Oldest Jazz Bar</div>
+        <div class="tl-desc">Itaewon jazz club opened in 1976, a living fossil of Seoul nightlife. Great acoustics and community vibe. Tuesday nights often feature quality performances. Order a whisky and end the day with live jazz.</div>
+        <span class="tl-tag night">Jazz Bar</span>
+      </div>
+    </div>
+    <div class="day-tip">
+      <strong>Crowd-Avoiding Tips:</strong> Changgyeonggung has far fewer visitors than Gyeongbokgung but denser blossoms -- the true hidden winner. Gwangjang Market on weekday afternoons is much better than weekends. Mosu requires booking 2-4 weeks ahead on CatchTable (~$323/person). For hanbok rental, shops near Hyehwa Station are cheaper than those at Gyeongbokgung's entrance. Changdeokgung Secret Garden has limited capacity -- book online in advance.
+    </div>
+  </div>
+
+  <!-- Day 4 -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">4</span></div>
+      <div class="day-info">
+        <h3>Gyeongbokgung + Namsan Sunset + Pojangmacha Night</h3>
+        <div class="day-date">Apr 9 (Wed) - Gyeongbokgung is open today!</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">09:00 - 10:30</div>
+        <div class="tl-title">Gyeongbokgung Palace - Hanbok + Cherry Blossoms (Be First In)</div>
+        <div class="tl-desc">Wednesday, Gyeongbokgung is open. Free entry wearing hanbok. Arrive at 9:00 AM opening -- fewest people in the first wave. Cherry blossoms framing Geunjeongjeon Hall is the most iconic Korean spring image.</div>
+        <span class="tl-tag cherry">Palace Blossoms</span>
+        <span class="tl-tag photo">Free with Hanbok</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">11:00 - 12:00</div>
+        <div class="tl-title">Tosokchon - Samgyetang Loved by a Former President</div>
+        <div class="tl-desc">5-min walk from Gyeongbokgung Exit 2. A whole young chicken stuffed with glutinous rice and ginseng in nourishing broth. Former president Roh Moo-hyun was a regular. Google 4.2+ stars. The basic version at ~$12 is the best value; pair it with mung bean pancake.</div>
+        <span class="tl-tag eat">Lunch - ~$12</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">12:30 - 14:00</div>
+        <div class="tl-title">Seochon Village - Quiet Neighborhood by the Palace</div>
+        <div class="tl-desc">Walk from Tosokchon into Seochon. Traditional hanok houses + alleys + scattered cherry blossoms by the palace wall. Try Apostrophe cafe -- the window faces a magnificent cherry tree. Less touristy than Bukchon, more like real Seoul life.</div>
+        <span class="tl-tag photo">Quiet Neighborhood</span>
+        <span class="tl-tag cherry">Alley Blossoms</span>
+      </div>
+      <div class="tl-item move">
+        <div class="tl-time">14:30</div>
+        <div class="tl-title">Taxi to Namsan Cable Car Station (~15 min)</div>
+        <div class="tl-desc"></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">15:00 - 16:00</div>
+        <div class="tl-title">Hiking Up Namsan - Cherry Blossom Tunnel Along the Way</div>
+        <div class="tl-desc">Weekday queues are short, but hiking up is recommended (20-30 min). Cherry blossoms line both sides of the path -- far more immersive than a cable car ride that's over in a flash. Rest and take photos whenever you like.</div>
+        <span class="tl-tag cherry">Hiking + Blossoms</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">16:00 - 18:30</div>
+        <div class="tl-title">N Seoul Tower - Sunset + City Lights Transition</div>
+        <div class="tl-desc">From the top, see all of Seoul dotted with pink. The key is arriving early to watch sunset -- those few minutes as daytime transforms into a sea of city lights are incredibly romantic. Buy a coffee at the observation deck and take your time.</div>
+        <span class="tl-tag cherry">Hiking + Blossoms</span>
+        <span class="tl-tag photo">City Panorama</span>
+        <span class="tl-tag night">Sunset</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">19:00 - 19:45</div>
+        <div class="tl-title">Myeongdong Kyoja - Michelin Bib Gourmand, 60 Years Strong</div>
+        <div class="tl-desc">Walk down from Namsan to Myeongdong. Since 1966, the menu has only 4 items -- no decision paralysis. Garlic kimchi kalguksu (~$6) + handmade steamed dumplings (~$8), one of each. Hand-cut noodles in a clean, savory broth. Turnover is fast, no long waits.</div>
+        <span class="tl-tag eat">Dinner - Bib Gourmand - ~$6</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">20:30 - 22:00</div>
+        <div class="tl-title">Jongno Pojangmacha - The Most Authentic Seoul Night</div>
+        <div class="tl-desc">One metro stop from Myeongdong to Jongno 3-ga. Street-side tent stalls: sit on plastic stools eating tteokbokki, fish cake soup, sundae (blood sausage), and pajeon, with a bottle of soju. No Korean needed -- just point at what you want. This is the real Seoul nightlife -- not in skyscrapers, but under street tents.</div>
+        <span class="tl-tag night">Pojangmacha</span>
+        <span class="tl-tag eat">Soju + Snacks - ~$8-15</span>
+      </div>
+    </div>
+    <div class="day-tip">
+      <strong>Crowd-Avoiding Tips:</strong> Gyeongbokgung at 9:00 AM opening is best; after 10:30, tour groups arrive. Tosokchon has ~30 min wait but worth it (go before the 11:30 lunch rush). Namsan cable car weekday queues are much shorter; you can also buy skip-the-line tickets on Klook. Jongno tent stalls are mostly cash-only -- bring coins.
+    </div>
+  </div>
+
+  <!-- Day 5 (half day) -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num" style="background: linear-gradient(135deg, var(--gold-accent), #C49000);">
+        <span class="d-label">DAY</span><span class="d-number">5</span>
+      </div>
+      <div class="day-info">
+        <h3>Farewell Day - Sky-High Brunch + Petal Shower</h3>
+        <div class="day-date">Apr 10 (Thu) - Departing afternoon</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">07:00 - 08:00</div>
+        <div class="tl-title">Yunjung-ro One Last Time - Farewell Petal Shower</div>
+        <div class="tl-desc">Day 4 of full bloom -- petals may have started falling. Walk the cherry blossom avenue one more time: petals drifting through the air, a pink "petal carpet" on the ground. This is "hanafubuki" (petal shower), only visible after peak bloom and even more romantic than full bloom itself. One last morning to enjoy the privilege of living next door.</div>
+        <span class="tl-tag cherry">Petal Shower</span>
+        <span class="tl-tag photo">Farewell</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">08:30 - 10:00</div>
+        <div class="tl-title">Mariposa M29 - Brunch on the 29th Floor Overlooking Blossoms</div>
+        <div class="tl-desc">Fairmont Ambassador Seoul, 29F. 270-degree floor-to-ceiling windows overlooking the Han River + Yeouido's entire cherry blossom corridor. End your trip with a sky-high brunch as your final memory. 4-course lunch set ~$100. Even if that's too pricey, a coffee at M29 Terrace Bar with the view is worth every penny.</div>
+        <span class="tl-tag eat">Farewell Brunch - Sky View</span>
+        <span class="tl-tag photo">270-Degree Panorama</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">10:00 - 11:00</div>
+        <div class="tl-title">The Hyundai Seoul - Last-Minute Souvenirs</div>
+        <div class="tl-desc">5-min walk to The Hyundai. B1/B2 food sections for Korean snack souvenirs. Grab some Layered scones to take home (they reheat well in the microwave).</div>
+        <span class="tl-tag shop">Souvenirs</span>
+      </div>
+      <div class="tl-item move">
+        <div class="tl-time">11:30</div>
+        <div class="tl-title">Head to Airport</div>
+        <div class="tl-desc">Yeouido to Incheon Airport ~1 hr (Uber/Kakao T ~$50), to Gimpo Airport ~30 min (Line 9 direct). Arrive at airport 2.5 hrs early. Don't forget to claim your tax refund at the airport.</div>
+      </div>
+    </div>
+    <div class="day-tip">
+      <strong>Final Day:</strong> Book a window seat at Mariposa in advance (+82-2-6388-5000). If M29 is too pricey, The Hyundai 5F rooftop garden also offers cherry blossom views -- a Layered scone there is an equally lovely farewell. Centre Pompidou Seoul is a 15-min walk from the hotel; fit it into any free slot during earlier days.
+    </div>
+  </div>
+
+</section>
+
+
+<!-- Tips Section -->
+<section class="tips-section">
+  <div class="section-header">
+    <h2>Practical Tips</h2>
+    <div class="divider"></div>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--sakura-deep)" stroke-width="2" width="32" height="32"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+      <h3>Crowd-Avoidance Schedule</h3>
+      <p>5:30-7:00 AM exclusive / 7:00-9:00 AM very quiet / 11:00 AM-1:00 PM office workers arrive, avoid / 2:00-5:00 PM most crowded / After 9:00 PM festival clears out again. Your entire trip falls on weekdays, already avoiding 60% of crowds.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--sakura-deep)" stroke-width="2" width="32" height="32"><path d="M20 17.58A11 11 0 0 0 12 3a11 11 0 0 0-8 14.58"/><path d="M12 3v10"/><path d="M4 21h16"/></svg></div>
+      <h3>Rain is a Gift, Not a Problem</h3>
+      <p>Rain reduces crowds 50-70%. Wet petals have richer color saturation, puddles create cherry blossom mirrors. Buy a clear umbrella at convenience stores (~$4) so you can see petals overhead. The 30 min after rain stops is the golden window.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--sakura-deep)" stroke-width="2" width="32" height="32"><path d="M4 16v-1a8 8 0 0 1 16 0v1"/><path d="M4 16h16"/><path d="M6 16v4h12v-4"/></svg></div>
+      <h3>What to Wear</h3>
+      <p>Daytime 12-15°C, night only 3-5°C (even colder at 5:30 AM dawn!). Layer up + windbreaker essential. Light pink/white/lavender looks best in photos. A waterproof jacket is more practical than an umbrella.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--sakura-deep)" stroke-width="2" width="32" height="32"><rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16M12 3v8M8 19l-2 3M16 19l2 3"/><circle cx="8" cy="15" r="1" fill="var(--sakura-deep)"/><circle cx="16" cy="15" r="1" fill="var(--sakura-deep)"/></svg></div>
+      <h3>Getting Around</h3>
+      <p>Metro Line 9 "National Assembly Station" Exits 1/6 are closest. During the festival, crowds may redirect you to Dangsan Station. Get a T-Money card to ride everywhere.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--sakura-deep)" stroke-width="2" width="32" height="32"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+      <h3>Photography Tips</h3>
+      <p>Shoot upward through the blossom tunnel for the best effect. Centre Pompidou upper floors offer panoramic shots. Seokchon Lake reflections are a must-capture composition. The hour before sunset has the softest light.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--sakura-deep)" stroke-width="2" width="32" height="32"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3"/></svg></div>
+      <h3>Saving on Food</h3>
+      <p>Korean restaurant side dishes (banchan) are free and refillable. Water is self-serve, no need to order. Pour rice into soup to eat it porridge-style. Portions are usually generous -- for two people, start with fewer dishes.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--sakura-deep)" stroke-width="2" width="32" height="32"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+      <h3>Time-Saving Tricks</h3>
+      <p>Book the Han River cruise and popular restaurants in advance. Download Naver Map (more accurate than Google Maps in Korea). Use Uber/Kakao T/K-RIDE for taxis.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--sakura-deep)" stroke-width="2" width="32" height="32"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <h3>Useful Korean Phrases</h3>
+      <p>"This one please" = igeo juseyo. "Two people" = du myeong-iyo. "Check please" = gyesan-iyo. "Delicious!" = mashisseoyo! Just point at the menu and say "igeo juseyo" -- that's enough.</p>
+    </div>
+  </div>
+  <a class="photo-credit" href="https://unsplash.com/@evgeniyapron" target="_blank">Photo: Evgeniya Pron / Unsplash</a>
+</section>
+
+<!-- Prep Hero -->
+<div class="prep-hero">
+  <div class="section-header">
+    <h2>Pre-Trip Checklist</h2>
+    <div class="divider"></div>
+    <p>What to book in advance, which apps to download, and how to set up transit on arrival</p>
+  </div>
+  <a class="photo-credit" href="https://unsplash.com/@robsonhmorgan" target="_blank">Photo: Robson H. Morgan / Unsplash</a>
+</div>
+
+<!-- Preparation Checklist -->
+<section class="prep-section">
+
+  <div class="prep-timeline">
+    <!-- Phase 1: 3 months ahead -->
+    <div class="prep-phase">
+      <div class="prep-phase-title">3 Months Before (January)</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon book">M</div>
+            <div class="prep-card-title">Mosu Seoul (2 Michelin Stars) -- Extremely Hard to Book</div>
+          </div>
+          <div class="prep-card-body">
+            Only channel: <strong>CatchTable Global</strong> App (supports English/Chinese/Japanese, no Korean phone number needed)<br>
+            Reservations open on the 15th of each month at 10:00 AM for 3 months ahead -- April seats go live <strong>January 15 at 10:00 AM</strong><br>
+            Sells out within minutes, be fast. Dinner Tasting Course ~$323/person
+            <div class="prep-highlight">Missed it? Check CatchTable daily for cancellation openings</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 2: 2-4 weeks ahead -->
+    <div class="prep-phase">
+      <div class="prep-phase-title">2-4 Weeks Before (Mid-March)</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon book">Z</div>
+            <div class="prep-card-title">Zero Complex (1 Michelin Star)</div>
+          </div>
+          <div class="prep-card-body">
+            Also book via <strong>CatchTable Global</strong>, easier than Mosu<br>
+            6-course lunch ~$58 / 8-course dinner ~$100<br>
+            Closed Sundays. Phone: +82-2-532-0876
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon buy">C</div>
+            <div class="prep-card-title">Han River Cherry Blossom Cruise -- Sunset Slots Sell Out First</div>
+          </div>
+          <div class="prep-card-body">
+            Operator: E-Land Cruise, departing from Yeouido pier (5-min walk from hotel)<br>
+            Buy on <strong>WAUG</strong> or <strong>Klook</strong>, then select your date via SMS after purchase<br>
+            Daytime from ~$12 / Sunset Magic Hour ~$76-122<br>
+            Complete date reservation at least 1 day ahead by 4 PM. During cherry blossom season, book 1-2 weeks early
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon buy">K</div>
+            <div class="prep-card-title">Hanbok Rental -- Wear Hanbok for Free Palace Entry</div>
+          </div>
+          <div class="prep-card-body">
+            Book on <strong>Klook</strong> for shops near Gyeongbokgung (Naye / Daehan / Cham)<br>
+            Basic package ~$8-15 (includes hanbok + hair styling + accessories + flower shoes + socks + locker)<br>
+            Standard 4 hours, extendable for a fee. Wearing hanbok grants free entry to Gyeongbokgung, Changdeokgung, Changgyeonggung, and all five royal palaces
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon buy">L</div>
+            <div class="prep-card-title">Lotte World Tickets -- Foreigner-Exclusive Discount</div>
+          </div>
+          <div class="prep-card-body">
+            Regular price ~$42, <strong>Klook foreigner-exclusive price ~$22</strong> (passport required)<br>
+            After purchase, receive a PIN code and scan at the main gate. Seokchon Lake Cherry Blossom Festival is free
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon buy">S</div>
+            <div class="prep-card-title">Get an eSIM -- Internet the Moment You Land</div>
+          </div>
+          <div class="prep-card-body">
+            Recommended: <strong>Airalo</strong> (most reliable) or <strong>aloSIM</strong> (cheapest), buy and activate before departure<br>
+            5-7 days / 3-5GB covers the entire trip. If you need a Korean phone number, get a physical SIM at the LG U+ counter at Incheon Airport<br>
+            Prerequisite: phone supports eSIM + is carrier-unlocked
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 3: 1 week ahead -->
+    <div class="prep-phase">
+      <div class="prep-phase-title">1 Week Before</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon app">A</div>
+            <div class="prep-card-title">Download These Apps (None Require a Korean Phone Number)</div>
+          </div>
+          <div class="prep-card-body">
+            <div class="app-grid">
+              <div class="app-item">
+                <div class="app-item-name">Naver Map</div>
+                <div class="app-item-use">Navigation (essential! Google Maps can't navigate in Korea)</div>
+              </div>
+              <div class="app-item">
+                <div class="app-item-name">Uber</div>
+                <div class="app-item-use">Best taxi option (most convenient for foreigners, use existing account)</div>
+              </div>
+              <div class="app-item">
+                <div class="app-item-name">Kakao T</div>
+                <div class="app-item-use">Taxi app (register early; foreign number verification takes days)</div>
+              </div>
+              <div class="app-item">
+                <div class="app-item-name">K-RIDE</div>
+                <div class="app-item-use">Taxi backup (designed for foreigners, English interface)</div>
+              </div>
+              <div class="app-item">
+                <div class="app-item-name">CatchTable</div>
+                <div class="app-item-use">Restaurant reservations (search "CATCH TABLE" for Global version)</div>
+              </div>
+              <div class="app-item">
+                <div class="app-item-name">Ttareungi</div>
+                <div class="app-item-use">Bike sharing (search "Seoul Public Bicycle")</div>
+              </div>
+              <div class="app-item">
+                <div class="app-item-name">WAUG / Klook</div>
+                <div class="app-item-use">Tickets & activity bookings</div>
+              </div>
+            </div>
+            <div class="prep-highlight">Uber works in Seoul and is the easiest for foreigners! Register Kakao T early as foreign number verification takes a few days</div>
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon info">$</div>
+            <div class="prep-card-title">Prepare Korean Won Cash</div>
+          </div>
+          <div class="prep-card-body">
+            Bring about <strong>200,000-250,000 KRW (~$150-190 USD) in cash</strong><br>
+            T-Money transit card recharging is cash-only. Convenience stores, snack stalls, and traditional markets prefer cash.<br>
+            Major malls and restaurants accept international credit cards
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 4: Arrival -->
+    <div class="prep-phase">
+      <div class="prep-phase-title">Arrival Day</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon info">T</div>
+            <div class="prep-card-title">Incheon Airport: Buy & Load T-Money Card</div>
+          </div>
+          <div class="prep-card-body">
+            Buy at CU / GS25 / 7-Eleven in the arrivals hall. Card costs ~$2<br>
+            Load 10,000-20,000 KRW (~$8-15) in cash. Works on all metro and buses<br>
+            <strong>Apple Wallet supports T-money</strong>, but reloading still requires a Korean card, so a physical card is easiest
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon info">E</div>
+            <div class="prep-card-title">Activate eSIM + Confirm Cruise Date</div>
+          </div>
+          <div class="prep-card-body">
+            Activate your pre-purchased eSIM upon landing. Confirm your Han River cruise date reservation is complete<br>
+            Open Naver Map to locate your hotel and get familiar with the interface
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bike sharing -->
+    <div class="prep-phase">
+      <div class="prep-phase-title">On the Ground</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon info">B</div>
+            <div class="prep-card-title">Bike Sharing Ttareungi -- Foreigner-Friendly, Super Cheap</div>
+          </div>
+          <div class="prep-card-body">
+            Select "Foreigner" when registering in the app -- pay with international credit card -- scan and ride<br>
+            <strong>1-day pass ~$1</strong> for 1 hour / ~$2 for 2 hours / all-day ~$4<br>
+            Yeouido Hangang Park has dense docking stations. ~45,000 bikes across all of Seoul. 24-hour operation
+            <div class="prep-highlight">No advance preparation needed -- just open the app when you're there</div>
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon info">N</div>
+            <div class="prep-card-title">Namsan Cable Car -- Buy Tickets On-Site</div>
+          </div>
+          <div class="prep-card-body">
+            One-way ~$9 / Round-trip ~$12. Operates 10:00-23:00<br>
+            Klook has discounted tickets (some include skip-the-line), but mostly bought on-site<br>
+            Cherry blossom season evenings have longer queues -- allow 30-60 min. Alternatively, hike up (20-30 min, cherry blossoms along the way)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Important notice -->
+  <div style="margin-top: 40px; padding: 20px 24px; background: linear-gradient(135deg, #FFF3E0, #FFF8E1); border-radius: 12px; border-left: 4px solid var(--gold-accent);">
+    <div style="font-weight: 700; color: var(--text-dark); margin-bottom: 8px; font-size: 15px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;vertical-align:-2px;margin-right:4px"><path d="M12 9v4m0 4h.01M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg>
+      About Centre Pompidou Seoul
+    </div>
+    <div style="font-size: 13px; line-height: 1.8; color: var(--text-mid);">
+      The former 63 Building observation deck and aquarium closed in June 2024 and is being converted into <strong>Centre Pompidou Hanwha Seoul</strong>, expected to open in October 2025. Check the latest opening status and ticket prices before your trip. The 63 Building is a 15-min walk from the hotel, and upper floors still offer panoramic views of cherry blossoms along the Han River.
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <p>
+    <span class="heart"><svg viewBox="0 0 24 24" fill="var(--sakura-deep)" width="18" height="18" style="vertical-align:-3px"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span><br>
+    Made with love for Kizhu's Seoul trip<br>
+    April 6-10, 2026 - Yeouido Cherry Blossom Journey<br><br>
+    <span style="font-size: 11px; opacity: 0.6;">Bloom information sourced from Korea Meteorological Administration & Visit Korea official forecasts. Actual conditions may vary with weather changes.</span>
+  </p>
+</footer>
+
+<script>
+  // Create falling petals
+  const petalsContainer = document.getElementById('petals');
+  const petalColors = ['#F8B4C8', '#FDE8EF', '#F7A8C4', '#FFD4E5', '#FFECF2'];
+
+  function createPetal() {
+    const petal = document.createElement('div');
+    petal.className = 'petal';
+    petal.style.left = Math.random() * 100 + '%';
+    petal.style.animationDuration = (6 + Math.random() * 8) + 's';
+    petal.style.animationDelay = Math.random() * 5 + 's';
+    petal.style.width = (8 + Math.random() * 10) + 'px';
+    petal.style.height = petal.style.width;
+    petal.style.background = petalColors[Math.floor(Math.random() * petalColors.length)];
+    petal.style.opacity = 0.3 + Math.random() * 0.4;
+    petalsContainer.appendChild(petal);
+
+    // Remove after animation
+    setTimeout(() => petal.remove(), 16000);
+  }
+
+  // Initial petals
+  for (let i = 0; i < 15; i++) {
+    setTimeout(createPetal, i * 300);
+  }
+
+  // Continuous petals
+  setInterval(createPetal, 800);
+
+  // ===== Interactive Map =====
+  const map = L.map('cherry-map', { scrollWheelZoom: false, zoomControl: true }).setView([37.535, 126.945], 13);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 19
+  }).addTo(map);
+  map.on('click', () => map.scrollWheelZoom.enable());
+  map.on('mouseout', () => map.scrollWheelZoom.disable());
+
+  // SVG icons
+  const svgPin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+  const svgClock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>';
+  const svgWalk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="m10 22 2-7 3 3v6M14 13l-2-2-3 3-2 4"/></svg>';
+  const svgTrain = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16M12 3v8M8 19l-2 3M16 19l2 3"/><circle cx="8" cy="15" r="1" fill="currentColor"/><circle cx="16" cy="15" r="1" fill="currentColor"/></svg>';
+  const svgStar = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+  const svgNav = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+  const svgFood = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3"/></svg>';
+
+  function createIcon(color, label) {
+    return L.divIcon({
+      className: 'custom-marker',
+      html: `<div style="position:relative;width:32px;height:42px">
+        <svg width="32" height="42" viewBox="0 0 32 42"><path d="M16 0C7.2 0 0 7.2 0 16c0 11 16 26 16 26s16-15 16-26C32 7.2 24.8 0 16 0z" fill="${color}" stroke="white" stroke-width="2"/></svg>
+        <span style="position:absolute;top:6px;left:0;width:32px;text-align:center;font-size:12px;font-weight:700;color:white;line-height:20px">${label}</span>
+      </div>`,
+      iconSize: [32, 42], iconAnchor: [16, 42], popupAnchor: [0, -36]
+    });
+  }
+
+  // === SPOT DATA with full info ===
+  const HOTEL = { lat: 37.5283, lng: 126.9296 };
+  const spots = [
+    {
+      id: 'hotel', lat: HOTEL.lat, lng: HOTEL.lng,
+      name: 'Fairfield by Marriott Seoul Yeouido', nameEn: 'Fairfield by Marriott Seoul Yeouido',
+      zone: 'hotel', num: 'H', tags: [],
+      desc: 'Your accommodation for this trip, located in the heart of Yeouido. Within a 10-min walk to Yunjung-ro cherry blossom avenue, The Hyundai Seoul mall, and Hangang Park.',
+      dist: '', transit: '', hours: '',
+      tip: '',
+      link: 'https://maps.google.com/?q=Fairfield+by+Marriott+Seoul+Yeouido'
+    },
+    {
+      id: 's1', lat: 37.5323, lng: 126.9204,
+      name: 'Yeouiseo-ro (Yunjung-ro)', nameEn: 'Yeouiseo-ro (Yunjung-ro) - 여의서로',
+      zone: 'walk', num: '1',
+      tags: ['Must-Visit', 'Festival Main Venue'],
+      desc: 'Seoul\'s most famous cherry blossom avenue! A 1.7km walkway behind the National Assembly lined with 1,886 king cherry trees forming a spectacular "flower tunnel." During the festival: food stalls, cultural performances, and nighttime light shows.',
+      dist: '~12 min walk from hotel - 1.1km',
+      transit: 'Walk west along Yeouido-daero toward the National Assembly',
+      hours: 'Open 24h / Festival lights 18:00-22:00',
+      tip: 'Go early morning 7-9 AM or at night. Daytime is packed. 1,886 cherry trees!',
+      link: 'https://maps.google.com/?q=37.5323,126.9204'
+    },
+    {
+      id: 's2', lat: 37.5267, lng: 126.9347,
+      name: 'Yeouido Hangang Park', nameEn: 'Yeouido Hangang Park - 여의도한강공원',
+      zone: 'walk', num: '2',
+      tags: ['Riverside Blossoms', 'Picnic Spot'],
+      desc: 'A sprawling park along the Han River where cherry blossoms meet riverside scenery. Rent bikes, spread picnic mats, and enjoy street food stalls. The cherry blossom reflections on the river at sunset are stunning.',
+      dist: '~8 min walk from hotel - 0.6km',
+      transit: 'Walk south from hotel to the riverside',
+      hours: 'Open 24h',
+      tip: 'Best 1 hour before sunset. Rent a shared bike for a riverside ride. CU convenience store ramyeon + beer is the Korean standard.',
+      link: 'https://maps.google.com/?q=37.5267,126.9347'
+    },
+    {
+      id: 's3', lat: 37.5220, lng: 126.9240,
+      name: 'Yunjung-ro Trail to Saetgang', nameEn: 'Yunjung-ro Trail to Saetgang - 윤중로 산책길',
+      zone: 'walk', num: '3',
+      tags: ['Off the Beaten Path', 'Peaceful & Quiet'],
+      desc: 'A walking trail extending from Yunjung-ro toward Saetgang (Nodeul River). Cherry blossoms and Han River views with virtually no crowds at dawn. Also a famous autumn foliage spot.',
+      dist: '~10 min walk from hotel - 0.9km',
+      transit: 'Continue south from the southern end of Yunjung-ro',
+      hours: 'Open 24h',
+      tip: 'A local secret route. Come at 6-8 AM and you might have it all to yourself. Perfect for a slow stroll.',
+      link: 'https://maps.google.com/?q=37.5220,126.9240'
+    },
+    {
+      id: 's4', lat: 37.5172, lng: 126.9240,
+      name: 'Saetgang Ecological Park', nameEn: 'Saetgang Ecological Park - 샛강생태공원',
+      zone: 'walk', num: '4',
+      tags: ['Eco Oasis', 'Birdwatching'],
+      desc: 'Korea\'s first ecological park, on the south side of Yeouido. Wetlands, wooden boardwalks, and birdwatching decks -- a natural oasis in the city. Cherry blossoms aren\'t dense here, but the wetland backdrop creates a unique charm.',
+      dist: '~15 min walk from hotel - 1.3km',
+      transit: 'Continue south from Yunjung-ro Trail, or Saetgang Station (Line 9) Exit 2',
+      hours: 'Open 24h',
+      tip: 'Good for an afternoon walk. Can be combined with Yunjung-ro Trail into one continuous route.',
+      link: 'https://maps.google.com/?q=37.5172,126.9240'
+    },
+    {
+      id: 's5', lat: 37.5198, lng: 126.9401,
+      name: 'Centre Pompidou Seoul', nameEn: 'Centre Pompidou Seoul - 63빌딩 내',
+      zone: 'walk', num: '5',
+      tags: ['Contemporary Art', 'Yeouido Landmark'],
+      desc: 'The former 63 Building observatory has closed. Reopening as Centre Pompidou Hanwha Seoul in October 2025 -- the first Asian branch of Paris\'s Pompidou. Contemporary art exhibitions + elevated views. A cultural experience between blossom viewing.',
+      dist: '~15 min walk from hotel - 1.3km',
+      transit: 'Yeouinaru Station (Line 5) Exit 4, or walk east along the riverside from hotel',
+      hours: 'Expected 10:00-20:00 / Ticketed (check before departure)',
+      tip: 'Opening October 2025 -- confirm status and pricing on official website before your trip. Upper floors still offer panoramic Han River cherry blossom views.',
+      link: 'https://maps.google.com/?q=37.5198,126.9401'
+    },
+    {
+      id: 's6', lat: 37.5105, lng: 127.1041,
+      name: 'Seokchon Lake', nameEn: 'Seokchon Lake - 석촌호수',
+      zone: 'metro', num: '6',
+      tags: ['Romantic Lake', 'Lotte Tower Backdrop'],
+      desc: 'Twin lakes surrounded by thousands of cherry trees, with the lake reflecting Lotte World Tower and pink petals. Most magical at dusk. Nearby: Lotte World theme park and Lotte Aquarium -- plan a half-day.',
+      dist: '~50 min from hotel',
+      transit: 'Line 9 Yeouido Station, transfer at Bongeunsa to Line 2, Jamsil Station Exit 10',
+      hours: 'Open 24h',
+      tip: 'Most beautiful at dusk. Combine with Lotte World for a half-day. Lake reflections are a must-photograph.',
+      link: 'https://maps.google.com/?q=37.5105,127.1041'
+    },
+    {
+      id: 's7', lat: 37.5512, lng: 126.9882,
+      name: 'Namsan Park & N Seoul Tower', nameEn: 'Namsan Park - N Seoul Tower - 남산공원',
+      zone: 'metro', num: '7',
+      tags: ['Hiking + Blossoms', 'Panoramic Views'],
+      desc: 'Cherry blossoms line the hiking trails, and from N Seoul Tower you can see the entire city dotted with pink. At night, the tower lights up alongside cherry blossom lanterns for maximum romance.',
+      dist: '~25 min from hotel',
+      transit: 'Line 5 Yeouinaru Station, transfer at Chungjeongno to Line 1, Myeongdong Station Exit 3, then hike or cable car',
+      hours: 'Cable car 10:30-22:30 / N Tower 10:00-23:00',
+      tip: 'Take cable car up, hike down. Best to go before sunset to watch the city transition from day to night.',
+      link: 'https://maps.google.com/?q=37.5512,126.9882'
+    },
+    {
+      id: 's8', lat: 37.5796, lng: 126.9770,
+      name: 'Gyeongbokgung Palace', nameEn: 'Gyeongbokgung Palace - 경복궁',
+      zone: 'metro', num: '8',
+      tags: ['Palace Blossoms', 'Hanbok Experience'],
+      desc: 'The main Joseon Dynasty palace. Pink and white cherry blossoms paired with traditional palace architecture create the quintessential Korean spring scene. Free entry when wearing hanbok! Closed Tuesdays -- plan accordingly.',
+      dist: '~30 min from hotel',
+      transit: 'Line 5 Yeouinaru Station, transfer at Jongno 3-ga to Line 3, Gyeongbokgung Station Exit 5',
+      hours: '9:00-17:00 / Closed Tuesdays!',
+      tip: 'Free entry with hanbok! April 7 is Tuesday, don\'t schedule this then. Many hanbok rental shops nearby.',
+      link: 'https://maps.google.com/?q=37.5796,126.9770'
+    },
+    {
+      id: 's9', lat: 37.4768, lng: 126.8768,
+      name: 'Anyangcheon Cherry Blossom Walk', nameEn: 'Anyangcheon Cherry Blossom Walk - 안양천 벚꽃길',
+      zone: 'metro', num: '9',
+      tags: ['Hidden Treasure', 'Great for Cycling'],
+      desc: 'A multi-kilometer cherry blossom path along Anyang Stream, a local favorite. Rent a Ttareungi bike and ride -- the tunnel of blossoms on both banks is spectacular, with almost no tourists.',
+      dist: '~35 min from hotel',
+      transit: 'Line 1 to Geumcheon-gu Office area, or bike along Han River to Anyang Stream',
+      hours: 'Open 24h',
+      tip: 'Perfect for cycling. Use the Ttareungi bike app -- you can ride directly here via the Han River bike path.',
+      link: 'https://maps.google.com/?q=37.4768,126.8768'
+    },
+    {
+      id: 'b1', lat: 37.5260, lng: 126.9280,
+      name: 'Han River Cherry Blossom Cruise', nameEn: 'Han River Cherry Blossom Cruise',
+      zone: 'bonus', num: 'A',
+      tags: ['Waterside Viewing', 'Sunset Route'],
+      desc: 'Departing from Yeouido pier, cruise the Han River with views of cherry blossoms on both banks. The sunset "Magic Hour" route is the most popular -- pink evening sky meets cherry blossoms for an unforgettable scene.',
+      dist: '~5 min walk from hotel - 0.4km',
+      transit: 'Walk south from hotel to Hangang Park pier',
+      hours: 'Check WAUG or Klook for schedules',
+      tip: 'Book ahead on WAUG or Klook. The sunset slot (17:00-18:00) sells out fastest.',
+      link: 'https://maps.google.com/?q=37.5260,126.9280'
+    },
+    {
+      id: 'b2', lat: 37.5254, lng: 126.9254,
+      name: 'The Hyundai Seoul', nameEn: 'The Hyundai Seoul - 더현대 서울',
+      zone: 'bonus', num: 'B',
+      tags: ['Food & Shopping', 'Blossom Base Camp'],
+      desc: 'Right next to the festival grounds. Grab brunch here to fuel up before heading to the blossoms. The 5th floor rooftop garden is Instagram-worthy on its own, and the top floor offers Han River views.',
+      dist: '~5 min walk from hotel - 0.5km',
+      transit: 'Yeouido Station (Lines 5/9) direct, or walk from hotel',
+      hours: '10:30-20:00',
+      tip: 'Popular restaurants have queues on weekends. 5F rooftop garden is great for photos. Use it as your pre-blossom viewing fuel stop.',
+      link: 'https://maps.google.com/?q=The+Hyundai+Seoul'
+    },
+    // ===== Hidden Cherry Blossom Spots =====
+    {
+      id: 'h1', lat: 37.5430, lng: 126.8990,
+      name: 'Seonyudo Park', nameEn: 'Seonyudo Park - 선유도공원',
+      zone: 'hidden', num: '10',
+      tags: ['Han River Island', 'Quiet & Peaceful'],
+      desc: 'An island park in the middle of the Han River. A former water purification plant transformed into a design-forward eco-park. During cherry blossom season, the entire island is blanketed in pink. The view from Seonyu Bridge overlooking the full island is breathtaking. Far quieter than Yeouido.',
+      dist: '~10 min from hotel',
+      transit: 'Line 9 Seonyudo Station, or taxi across Seonyu Bridge',
+      hours: '6:00-24:00',
+      tip: 'Weekday mornings -- virtually empty. The shot of the entire island covered in pink from the bridge is the most striking.',
+      link: 'https://maps.google.com/?q=Seonyudo+Park+Seoul'
+    },
+    {
+      id: 'h2', lat: 37.5430, lng: 126.9510,
+      name: 'Gyeongui Line Forest (Gongdeok)', nameEn: 'Gyeongui Line Forest - Gongdeok - 경의선숲길',
+      zone: 'hidden', num: '11',
+      tags: ['Converted Railway', 'Read Under Blossoms'],
+      desc: 'A 6.3km urban forest trail built on an abandoned railway. The Gongdeok section is the quietest. Cherry trees form corridors on both sides, with the "Gyeongui Line Book Street" nearby where you can borrow books to read under the trees. Quiet on weekdays since it\'s in a business district.',
+      dist: '~8 min by taxi from hotel',
+      transit: 'Taxi across Mapo Bridge, or Line 5 Yeouinaru to Gongdeok Station Exit 1',
+      hours: 'Open 24h',
+      tip: 'Bring a book or coffee and spend an afternoon under the blossoms. Cafe Parkside near Daeheung Station has a rooftop with cherry blossom views.',
+      link: 'https://maps.google.com/?q=37.5430,126.9510'
+    },
+    {
+      id: 'h3', lat: 37.5560, lng: 126.9080,
+      name: 'Mangwon-dong Blossom Tunnel', nameEn: 'Mangwon Huiujeong-ro - 망원동 희우정로',
+      zone: 'hidden', num: '12',
+      tags: ['Local Secret', 'Residential Tunnel'],
+      desc: 'A cherry and plum blossom tunnel hidden in a residential neighborhood. No commercial shops -- just quiet homes and local residents walking by. On weekdays, virtually deserted. One of the most peaceful blossom viewing spots in central Seoul.',
+      dist: '~15 min by taxi from hotel',
+      transit: 'Taxi is easiest, or Line 2 Hapjeong Station Exit 7, 10-min walk',
+      hours: 'Open 24h (residential area -- please be quiet)',
+      tip: 'A purely local experience. Afterward, walk to Mangwon Market for Korean street food.',
+      link: 'https://maps.google.com/?q=37.5560,126.9080'
+    },
+    {
+      id: 'h4', lat: 37.5420, lng: 126.9120,
+      name: 'Mapo Saebit Culture Forest', nameEn: 'Mapo Saebit Culture Forest - 마포새빛문화숲',
+      zone: 'hidden', num: '13',
+      tags: ['Facing Yeouido', 'Stunning Sunset'],
+      desc: 'A new park built on a former Danginri power station site, on the opposite bank of the Han River. From here, look across at Yeouido with cherry blossoms + Han River + city skyline in one panoramic view. Locals call the sunset here "magical." Almost no tourists.',
+      dist: '~10 min by taxi from hotel',
+      transit: 'Taxi across Mapo Bridge, or Line 6 Sangsu Station Exit 4, 890m walk',
+      hours: 'Open 24h',
+      tip: 'Come 4-6 PM for the best sunset. Connected to Mangwon Hangang Park via a pedestrian bridge for combined exploring.',
+      link: 'https://maps.google.com/?q=37.5420,126.9120'
+    },
+    {
+      id: 'h5', lat: 37.5787, lng: 126.9948,
+      name: 'Changgyeonggung Palace', nameEn: 'Changgyeonggung Palace - 창경궁',
+      zone: 'hidden', num: '14',
+      tags: ['Densest Palace Blossoms', 'Fewest Visitors'],
+      desc: 'The least visited of the five royal palaces but with the densest cherry blossoms! Trees planted during the Japanese colonial era remain in extraordinary density. Far fewer crowds than Gyeongbokgung -- no waiting for photo spots.',
+      dist: '~30 min from hotel',
+      transit: 'Line 5 Yeouinaru, transfer at Jongno 3-ga to Line 4, Hyehwa Station',
+      hours: '9:00-18:00 / Closed Mondays',
+      tip: 'Far fewer tourists than Gyeongbokgung! Free entry with hanbok. Can be combined with the adjacent Changdeokgung Secret Garden.',
+      link: 'https://maps.google.com/?q=37.5787,126.9948'
+    },
+    {
+      id: 'h6', lat: 37.4720, lng: 127.0380,
+      name: 'Yangjaecheon Night Cherry Blossoms', nameEn: 'Yangjaecheon Night Cherry Blossoms - 양재천',
+      zone: 'hidden', num: '15',
+      tags: ['Night Light Show', 'Art Installations'],
+      desc: 'A 330m cherry blossom walkway with 90 landscape lights creating a "starlit cherry corridor" at night. Different art installations each year. One of Seoul\'s best night cherry blossom spots, yet almost unknown to foreign visitors.',
+      dist: '~25 min by taxi from hotel',
+      transit: 'Taxi is easiest, or metro to Yangjae Citizens\' Forest Station',
+      hours: 'Lights on until 22:00',
+      tip: 'Best 7-9 PM. On the way back, catch the Banpo Bridge Rainbow Fountain (operates from April).',
+      link: 'https://maps.google.com/?q=37.4720,127.0380'
+    },
+    // ===== Food & Restaurants =====
+    {
+      id: 'f1', lat: 37.5270, lng: 126.9240,
+      name: 'Eunho Sikdang (1932)', nameEn: 'Eunho Sikdang (1932) - 은호식당',
+      zone: 'food', num: 'F1',
+      tags: ['90-Year Legacy', 'Oxtail Soup'],
+      desc: 'A four-generation oxtail soup restaurant operating since 1932, designated a Seoul "Future Heritage" site. 10 consecutive years of Blue Ribbon recognition. 90 years of unchanged slow-cooking technique produces a rich, deeply savory broth.',
+      dist: '~7 min walk from hotel',
+      transit: 'Walk toward Yeouido Station from hotel',
+      hours: '11:00-21:00',
+      tip: 'Must-order: Oxtail soup (Kkoligomtang) ~$17. Go before noon to avoid the queue.',
+      link: 'https://maps.google.com/?q=37.5270,126.9240'
+    },
+    {
+      id: 'f2', lat: 37.5250, lng: 126.9218,
+      name: 'Neungdong Minari (Yeouido)', nameEn: 'Neungdong Minari - 능동미나리',
+      zone: 'food', num: 'F2',
+      tags: ['Michelin Bib Gourmand', 'Beef Bone Soup'],
+      desc: '2025 Michelin Bib Gourmand recommended. Their signature celery beef bone soup uses generous fresh water celery for a refreshing, clean flavor. The raw beef bibimbap is also outstanding. Main branch in Hannam; Yeouido branch is equally good.',
+      dist: '~10 min walk from hotel',
+      transit: 'Near Yeouido Station Exit 5',
+      hours: '11:00-22:00',
+      tip: 'Must-order: celery beef bone soup (~$12) + raw beef bibimbap (~$12). Incredible Michelin value.',
+      link: 'https://maps.google.com/?q=37.5250,126.9218'
+    },
+    {
+      id: 'f3', lat: 37.5268, lng: 126.9279,
+      name: 'Hao\'Sum Dim Sum', nameEn: 'Hao\'Sum - 호우섬 (The Hyundai B1)',
+      zone: 'food', num: 'F3',
+      tags: ['The Hyundai', 'Hong Kong Dim Sum'],
+      desc: 'The hottest restaurant on The Hyundai Seoul B1 -- always a queue. Authentic dim sum + claypot rice + Hong Kong milk tea. Daily limited supply; may sell out by afternoon.',
+      dist: '~5 min walk from hotel',
+      transit: 'The Hyundai Seoul B1 level',
+      hours: '10:30-20:00 (same as mall)',
+      tip: 'Must-order: claypot rice and har gow. Weekdays at 11 AM has the shortest queue. Weekends: 40+ min wait.',
+      link: 'https://maps.google.com/?q=The+Hyundai+Seoul'
+    },
+    {
+      id: 'f4', lat: 37.5268, lng: 126.9275,
+      name: 'Layered Scone Shop', nameEn: 'Layered - 레이어드 (The Hyundai B1)',
+      zone: 'food', num: 'F4',
+      tags: ['The Hyundai', 'Best Scones in Seoul'],
+      desc: 'The most popular scone shop in all of Seoul -- sells out every afternoon. Perfect balance of crispy exterior and moist interior. Matcha, Earl Grey, and original are all classics.',
+      dist: '~5 min walk from hotel',
+      transit: 'The Hyundai Seoul B1 level',
+      hours: '10:30 until sold out',
+      tip: 'Go in the morning! Likely sold out by afternoon. Buy extra -- they reheat well in the microwave the next day.',
+      link: 'https://maps.google.com/?q=The+Hyundai+Seoul'
+    },
+    {
+      id: 'f5', lat: 37.5495, lng: 126.9135,
+      name: 'Mipildam Handmade Dumplings', nameEn: 'Mipildam - 미필담',
+      zone: 'food', num: 'F5',
+      tags: ['Michelin Bib Gourmand 2025 New', 'North Korean Dumpling Soup'],
+      desc: 'Newly awarded 2025 Michelin Bib Gourmand. A grandmother\'s recipe for North Korean-style handmade dumpling soup with thin skins, generous fillings, and superb broth. Yangji rice and boiled pork are also excellent. Only open 4 days a week; often has a queue.',
+      dist: '~15 min from hotel',
+      transit: 'Line 2 Hapjeong Station Exit 7, 8-min walk',
+      hours: 'Wed-Sat 11:30-20:30 (break 14:30-17:30)',
+      tip: 'Must-order: handmade dumpling soup (~$9). Only open Wed-Sat! Arrive before 11:30 opening for best chances.',
+      link: 'https://maps.google.com/?q=37.5495,126.9135'
+    },
+    {
+      id: 'f6', lat: 37.5600, lng: 126.9230,
+      name: 'Nishimuramen', nameEn: 'Nishimuramen - 니시무라멘',
+      zone: 'food', num: 'F6',
+      tags: ['Michelin Bib Gourmand 2025 New', 'Fukuoka Ramen Master'],
+      desc: 'Newly awarded 2025 Michelin Bib Gourmand. Run by Michelin-starred Fukuoka chef Nishimura Takahito. The signature rich pork bone broth ramen is deeply savory. After finishing, order stone pot rice and pour the remaining broth over it for a risotto-like finish.',
+      dist: '~18 min from hotel',
+      transit: 'Line 2 Hongdae area or Gyeongui Line Forest, Yeonnam-dong direction',
+      hours: '11:30-21:00',
+      tip: 'Must-order: rich bone broth ramen (~$9) + stone pot rice (sotbap) with Dutch cheese -- pour leftover broth for risotto.',
+      link: 'https://maps.google.com/?q=37.5600,126.9230'
+    },
+    {
+      id: 'f7', lat: 37.5340, lng: 126.9970,
+      name: 'Mosu Seoul', nameEn: 'Mosu Seoul - 모수 서울',
+      zone: 'food', num: 'F7',
+      tags: ['2 Michelin Stars', 'Top Contemporary Korean'],
+      desc: 'Seoul\'s hottest 2-Michelin-star restaurant. Chef Ahn Sung-jae reinterprets Korean ingredients with contemporary techniques. Dinner tasting menu only. Book via CatchTable well in advance -- extremely difficult to get a seat.',
+      dist: '~20 min by taxi from hotel',
+      transit: 'Taxi to Itaewon / Line 6 Itaewon Station',
+      hours: 'Tue-Sat 18:00-22:00',
+      tip: '~$323/person. Book 2-4 weeks ahead on CatchTable. A once-in-a-lifetime dining experience.',
+      link: 'https://maps.google.com/?q=37.5340,126.9970'
+    },
+    {
+      id: 'f8', lat: 37.5225, lng: 126.9890,
+      name: 'Zero Complex', nameEn: 'Zero Complex - 제로컴플렉스',
+      zone: 'food', num: 'F8',
+      tags: ['1 Michelin Star', 'Contemporary French'],
+      desc: 'Newly awarded 1 Michelin star in 2025. Chef Lee Chung-hou applies French techniques to Korean local ingredients. Natural wine pairing is the highlight. Refined atmosphere without being stuffy.',
+      dist: '~18 min by taxi from hotel',
+      transit: 'Taxi to Yongsan / near Yongsan Family Park',
+      hours: 'Tue-Sun 12:00-23:30 (break 15:30-18:00)',
+      tip: 'Lunch ~$146 / Dinner ~$208. Easier to book than Mosu. Their natural wine pairing is highly recommended.',
+      link: 'https://maps.google.com/?q=37.5225,126.9890'
+    },
+    // ===== Rooftop & Special Experiences =====
+    {
+      id: 'f19', lat: 37.5260, lng: 126.9270,
+      name: 'VVERTIGO Rooftop Bar', nameEn: 'VVERTIGO - Conrad Seoul 9F',
+      zone: 'bonus', num: 'C',
+      tags: ['Rooftop Bar', 'Aerial Blossom View'],
+      desc: 'Conrad Seoul 9F rooftop bar surrounded by business district buildings. In spring, gaze down at cherry blossom-lined streets and Yeouido nightscape from above -- a completely different experience dimension from ground-level viewing.',
+      dist: '~5 min walk from hotel',
+      transit: 'Near hotel, walking distance',
+      hours: 'Expected 17:00-24:00',
+      tip: 'Reservations: +82-2-6137-7000. Wine ~$54-62/bottle. Go around sunset for the best day-to-night transition views.',
+      link: 'https://maps.google.com/?q=Conrad+Seoul'
+    },
+    {
+      id: 'f20', lat: 37.5255, lng: 126.9265,
+      name: 'Mariposa M29 Sky Dining', nameEn: 'Mariposa - Fairmont Ambassador 29F',
+      zone: 'bonus', num: 'D',
+      tags: ['29F Panorama', 'Farewell Brunch'],
+      desc: 'Fairmont Ambassador Seoul 29F with 270-degree floor-to-ceiling windows overlooking the Han River and Yeouido\'s entire cherry blossom corridor. M29 Terrace Bar on the outdoor deck lets you sip drinks while gazing down at blossoms from the highest vantage point. The perfect final day sendoff.',
+      dist: '~8 min walk from hotel',
+      transit: 'Near Yeouido Station',
+      hours: 'Lunch/Dinner/Bar',
+      tip: '4-course lunch ~$100. Reserve window seat: +82-2-6388-5000. Too pricey? A coffee at M29 Bar with the view is still worth it.',
+      link: 'https://maps.google.com/?q=Fairmont+Ambassador+Seoul'
+    },
+    // ===== Affordable / Walk-in Restaurants =====
+    {
+      id: 'f9', lat: 37.5270, lng: 126.9260,
+      name: 'Hwamok Sundaeguk', nameEn: 'Hwamok Sundaeguk - 화목순대국',
+      zone: 'food', num: 'F9',
+      tags: ['Yeouido', 'Breakfast or Late Night'],
+      desc: 'Pork bone broth + sundae (blood sausage) + pork -- the ultimate Korean comfort food. Rich, savory broth with a self-serve condiment bar (shrimp paste, chili flakes). Works for breakfast or a late-night meal.',
+      dist: '~7 min walk from hotel',
+      transit: 'Near Yeouido Station',
+      hours: 'Open 24h',
+      tip: '~$7-9/person. No reservation needed, walk right in.',
+      link: 'https://maps.google.com/?q=37.5270,126.9260'
+    },
+    {
+      id: 'f10', lat: 37.5280, lng: 126.9310,
+      name: 'Gim Sambo Kimchi Stew', nameEn: 'Gim Sambo - 김삼보',
+      zone: 'food', num: 'F10',
+      tags: ['Yeouido', 'Office Worker Favorite'],
+      desc: 'Kimchi and pork belly stew specialist. Generously packed with kimchi and thick-cut pork. The comfort food of Yeouido office workers -- unlimited rice refills.',
+      dist: '~5 min walk from hotel',
+      transit: 'Near Yeouido Station',
+      hours: '11:00-21:00',
+      tip: '~$6-9/person. Avoid the 12:00-1:00 PM lunch rush.',
+      link: 'https://maps.google.com/?q=37.5280,126.9310'
+    },
+    {
+      id: 'f11', lat: 37.5490, lng: 126.9140,
+      name: 'Hapjeongok Beef Bone Soup', nameEn: 'Hapjeongok - 합정옥',
+      zone: 'food', num: 'F11',
+      tags: ['Michelin Bib Gourmand', 'Daily Limit ~100 Servings'],
+      desc: 'Michelin Bib Gourmand recommended. Rich beef bone broth + tender beef slices + rice. Simmered for dozens of hours -- delicious without any extra seasoning. Limited to ~100 servings daily.',
+      dist: '~8 min by taxi from hotel',
+      transit: 'Near Hapjeong Station',
+      hours: '~11:00 until sold out',
+      tip: '~$9-12/person. Arrive before 11 AM to be safe -- closes when sold out!',
+      link: 'https://maps.google.com/?q=37.5490,126.9140'
+    },
+    {
+      id: 'f12', lat: 37.5555, lng: 126.9095,
+      name: 'Mangwon Market', nameEn: 'Mangwon Market - 망원시장',
+      zone: 'food', num: 'F12',
+      tags: ['Traditional Market', 'Eat While You Walk'],
+      desc: 'More authentic local flavor than Namdaemun. Must-try: sweet-spicy fried chicken (~$4), brown sugar rice cakes (~$2), croquettes (~$2), handmade knife-cut noodles (~$5).',
+      dist: '~15 min by taxi from hotel',
+      transit: 'Line 6 Mangwon Station Exit 2, 5-min walk',
+      hours: '10:00-21:00',
+      tip: '10 AM-noon for fresh ingredients and fewer people. 5-8 PM for the liveliest snack stalls. ~$4-12/person.',
+      link: 'https://maps.google.com/?q=Mangwon+Market+Seoul'
+    },
+    {
+      id: 'f13', lat: 37.5485, lng: 126.9170,
+      name: 'Mapo Charcoal BBQ Alley', nameEn: 'Mapo BBQ Alley - 마포숯불갈비',
+      zone: 'food', num: 'F13',
+      tags: ['Korean BBQ', 'Charcoal Pork Ribs'],
+      desc: 'The famous "Mapo BBQ Street" with multiple 20+ year-old restaurants. They insist on charcoal-grilled pork ribs with secret marinades and smoky aroma. Korean celebrities often come here to celebrate after filming wraps.',
+      dist: '~10 min by taxi from hotel',
+      transit: 'Near Gongdeok Station',
+      hours: 'Some shops open 24h',
+      tip: '~$12-22/person. Order pork skirt (galmaegi-sal) + doenjang-jjigae for the classic combo. Best atmosphere at dinner.',
+      link: 'https://maps.google.com/?q=37.5485,126.9170'
+    },
+    {
+      id: 'f14', lat: 37.5790, lng: 126.9740,
+      name: 'Tosokchon Samgyetang', nameEn: 'Tosokchon - 토속촌삼계탕',
+      zone: 'food', num: 'F14',
+      tags: ['Near Gyeongbokgung', 'Presidential Favorite'],
+      desc: 'The most famous samgyetang (ginseng chicken soup) near Gyeongbokgung. A whole young chicken stuffed with glutinous rice and ginseng in nourishing broth. Former President Roh Moo-hyun was a regular. Google 4.2+ stars.',
+      dist: '5-min walk from Gyeongbokgung Station Exit 2',
+      transit: 'Line 3 Gyeongbokgung Station Exit 2',
+      hours: '10:00-22:00',
+      tip: '~$12-18/person. ~30 min queue but worth it. The basic version at ~$12 is the best value; pair with mung bean pancake.',
+      link: 'https://maps.google.com/?q=Tosokchon+Samgyetang+Seoul'
+    },
+    {
+      id: 'f15', lat: 37.5780, lng: 126.9850,
+      name: 'Samcheongdong Sujebi', nameEn: 'Samcheongdong Sujebi - 삼청동수제비',
+      zone: 'food', num: 'F15',
+      tags: ['Samcheong-dong', '~$7'],
+      desc: 'Pumpkin clam sujebi (hand-torn noodle soup) with a wonderfully sweet broth. The menu has just a few items -- sujebi + scallion pancake, simple but stunning. A perfect post-Gyeongbokgung stop on a Samcheong-dong stroll.',
+      dist: '~10 min walk from Gyeongbokgung',
+      transit: 'Samcheong-ro 101-1',
+      hours: '11:00-20:00',
+      tip: '~$7-9/person. Simple menu -- no decisions needed. Sujebi + scallion pancake is the way to go.',
+      link: 'https://maps.google.com/?q=삼청동수제비+Seoul'
+    },
+    {
+      id: 'f16', lat: 37.5700, lng: 127.0100,
+      name: 'Gwangjang Market', nameEn: 'Gwangjang Market - 광장시장',
+      zone: 'food', num: 'F16',
+      tags: ['Century-Old Market', 'Mung Bean Pancake + Mayak Gimbap'],
+      desc: 'Korea\'s first permanent market since 1905. Must-try: mung bean pancakes (~$4), mayak gimbap (~$2), raw beef tartare (~$12), spicy tteokbokki (~$3). Sitting at the counter stalls has the best atmosphere.',
+      dist: '~30 min from hotel',
+      transit: 'Line 1 Jongno 5-ga Station / Line 2 Euljiro 4-ga Station',
+      hours: '9:00-23:00 (varies by stall)',
+      tip: 'Weekday afternoons are least crowded. "Sunhee\'s" lets you try mung bean pancakes + beef + gimbap all in one place. Eat the pancakes hot!',
+      link: 'https://maps.google.com/?q=Gwangjang+Market+Seoul'
+    },
+    {
+      id: 'f17', lat: 37.5610, lng: 126.9865,
+      name: 'Myeongdong Kyoja', nameEn: 'Myeongdong Kyoja - 명동교자',
+      zone: 'food', num: 'F17',
+      tags: ['Michelin Bib Gourmand', '60-Year Classic'],
+      desc: 'Since 1966, Michelin Bib Gourmand recommended. Garlic kimchi kalguksu + handmade steamed dumplings. Only 4 items on the menu -- no decision needed. Hand-cut noodles in a clean, layered broth. Lightning-fast turnover.',
+      dist: 'Central Myeongdong',
+      transit: 'Near Line 4 Myeongdong Station',
+      hours: '10:30-21:30',
+      tip: '~$6-8/person! One kalguksu + one dumpling plate is the way to go. Queue moves fast, turnover is rapid.',
+      link: 'https://maps.google.com/?q=Myeongdong+Kyoja+Seoul'
+    },
+    {
+      id: 'f18', lat: 37.5710, lng: 126.9920,
+      name: 'Jongno Pojangmacha', nameEn: 'Jongno 3-ga Pojangmacha - 종로3가 포장마차',
+      zone: 'food', num: 'F18',
+      tags: ['Night Experience', 'Soju + Street Food'],
+      desc: 'Street-side tent stalls at Jongno 3-ga -- the most authentic Seoul nightlife experience. Sit on plastic stools eating tteokbokki, fish cake soup, sundae, and pajeon with a bottle of soju. No Korean needed -- just point at what you want.',
+      dist: '~25 min from hotel',
+      transit: 'Near Jongno 3-ga Metro Station',
+      hours: 'Liveliest after 8:00 PM',
+      tip: '~$8-15/person (including drinks). Go after 8 PM for the best atmosphere. Mostly cash only.',
+      link: 'https://maps.google.com/?q=37.5710,126.9920'
+    }
+  ];
+
+  const colorMap = { hotel: '#4CAF50', walk: '#E8729A', metro: '#2C3E6B', bonus: '#D4A853', hidden: '#2E7D32', food: '#E65100' };
+
+  // Create markers
+  const markerMap = {};
+  spots.forEach(spot => {
+    const marker = L.marker([spot.lat, spot.lng], { icon: createIcon(colorMap[spot.zone], spot.num) })
+      .addTo(map)
+      .bindPopup(`<div class="popup-inner">
+        <div class="popup-zone ${spot.zone}">${{hotel:'Your Hotel',walk:'Walking Distance',metro:'Metro Access',hidden:'Hidden Gem',food:'Food Guide',bonus:'Recommended'}[spot.zone]}</div>
+        <div class="popup-name">${spot.name}</div>
+        ${spot.dist ? `<div class="popup-dist">${spot.dist}</div>` : ''}
+        <div class="popup-desc">${spot.desc.slice(0,80)}...</div>
+        <a class="popup-nav" href="${spot.link}" target="_blank">Google Maps &#8594;</a>
+      </div>`);
+    markerMap[spot.id] = marker;
+  });
+  map.fitBounds(L.featureGroup(Object.values(markerMap)).getBounds().pad(0.08));
+
+  // ===== Build Left Panel =====
+  const panel = document.getElementById('map-panel');
+  let activeEl = null;
+
+  function selectSpot(spotId, el) {
+    if (activeEl) activeEl.classList.remove('active');
+    el.classList.add('active');
+    activeEl = el;
+    const spot = spots.find(s => s.id === spotId);
+    map.flyTo([spot.lat, spot.lng], spot.zone === 'metro' ? 14 : 16, { duration: 0.6 });
+    setTimeout(() => markerMap[spotId].openPopup(), 350);
+  }
+
+  // Hotel card at top
+  const hotelSpot = spots[0];
+  const hotelEl = document.createElement('div');
+  hotelEl.className = 'panel-hotel';
+  hotelEl.innerHTML = `
+    <div class="panel-hotel-icon"><svg viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
+    <div class="panel-hotel-info">
+      <div class="panel-hotel-label">YOUR HOTEL</div>
+      <div class="panel-hotel-name">${hotelSpot.name}</div>
+      <div class="panel-hotel-sub">${hotelSpot.nameEn}</div>
+    </div>`;
+  hotelEl.onclick = () => selectSpot('hotel', hotelEl);
+  panel.appendChild(hotelEl);
+
+  // Zone groups
+  const zones = [
+    { key: 'walk', label: 'Walking Distance - Within 15 min from hotel', color: '#E8729A' },
+    { key: 'metro', label: 'Metro Access - Classic Blossom Spots', color: '#2C3E6B' },
+    { key: 'hidden', label: 'Hidden Gems - Local Secrets', color: '#2E7D32' },
+    { key: 'food', label: 'Food Guide - Michelin & Notable', color: '#E65100' },
+    { key: 'bonus', label: 'Special Experiences', color: '#D4A853' }
+  ];
+
+  zones.forEach(zone => {
+    const zoneSpots = spots.filter(s => s.zone === zone.key);
+    if (!zoneSpots.length) return;
+
+    const titleEl = document.createElement('div');
+    titleEl.className = 'panel-zone-title';
+    titleEl.innerHTML = `<i class="zone-dot" style="background:${zone.color}"></i> ${zone.label}`;
+    panel.appendChild(titleEl);
+
+    zoneSpots.forEach(spot => {
+      const el = document.createElement('div');
+      el.className = 'panel-card';
+      const isWalk = spot.zone === 'walk' || spot.dist.includes('walk');
+      el.innerHTML = `
+        <div class="panel-card-head">
+          <div class="panel-card-num ${spot.zone}">${spot.num}</div>
+          <div>
+            <div class="panel-card-title">${spot.name}</div>
+            <div class="panel-card-title-en">${spot.nameEn}</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          ${spot.tags.map(t => `<span class="panel-card-tag ${spot.zone}">${t}</span>`).join('')}
+        </div>
+        <div class="panel-card-desc">${spot.desc}</div>
+        <div class="panel-card-route">
+          <div class="route-item">
+            ${isWalk ? svgWalk : svgTrain}
+            <strong>${spot.dist}</strong>
+          </div>
+          <div class="route-item">
+            ${svgPin}
+            <span class="route-label">${spot.transit}</span>
+          </div>
+        </div>
+        <div class="panel-card-meta">
+          ${spot.hours ? `<span class="meta-item">${svgClock} ${spot.hours}</span>` : ''}
+          ${spot.tip ? `<span class="meta-item">${svgStar} ${spot.tip}</span>` : ''}
+        </div>
+        <a class="panel-card-nav" href="${spot.link}" target="_blank">
+          Google Maps ${svgNav}
+        </a>`;
+      el.onclick = (e) => { if (!e.target.closest('a')) selectSpot(spot.id, el); };
+      panel.appendChild(el);
+    });
+  });
+
+  // Intersection Observer for fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.tip-card, .forecast-card, .day-block, .prep-phase').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1)';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Italy In-Depth Travel Guide 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700;900&family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #B8860B;
+    --primary-deep: #8B6508;
+    --primary-light: #FDF5E6;
+    --accent: #6B4C8A;
+    --bg: #FFFCF5;
+    --text-dark: #2C2215;
+    --text-mid: #7A6B5A;
+    --night: #1A150E;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    font-variant-numeric: lining-nums;
+    background: var(--bg);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  .petals-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1000;
+    overflow: hidden;
+  }
+
+  /* Italian Mini Flags — green white red tricolor */
+  .mini-flag {
+    position: absolute;
+    top: -30px;
+    width: 18px;
+    height: 12px;
+    border-radius: 1px;
+    overflow: hidden;
+    opacity: 0.6;
+    animation: flagFall linear infinite;
+    display: flex;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+  .mini-flag .stripe {
+    flex: 1;
+    height: 100%;
+  }
+  .mini-flag .stripe-g { background: #009246; }
+  .mini-flag .stripe-w { background: #ffffff; }
+  .mini-flag .stripe-r { background: #CE2B37; }
+
+  @keyframes flagFall {
+    0% { transform: translateY(-30px) rotate(0deg) translateX(0); opacity: 0; }
+    8% { opacity: 0.55; }
+    25% { transform: translateY(25vh) rotate(40deg) translateX(40px); }
+    50% { transform: translateY(50vh) rotate(-20deg) translateX(-15px); opacity: 0.5; }
+    75% { transform: translateY(75vh) rotate(50deg) translateX(50px); opacity: 0.35; }
+    92% { opacity: 0.15; }
+    100% { transform: translateY(100vh) rotate(-10deg) translateX(10px); opacity: 0; }
+  }
+
+  .photo-credit {
+    position: absolute;
+    bottom: 12px;
+    right: 16px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    z-index: 2;
+    text-decoration: none;
+  }
+  .photo-credit:hover { color: rgba(255,255,255,0.8); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: url('https://images.unsplash.com/photo-1541370976299-4d24ebbc9077?w=1920&h=1080&fit=crop&q=80&auto=format') center/cover no-repeat;
+    padding: 40px 20px;
+    overflow: hidden;
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(253,245,230,0.85) 0%, rgba(255,252,245,0.9) 50%, rgba(255,255,255,0.95) 100%);
+    z-index: 1;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    left: -100px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(184,134,11,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 8s ease-in-out infinite;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px;
+    right: -80px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(107,76,138,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 10s ease-in-out infinite reverse;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(30px, -20px); }
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--primary-deep), var(--accent));
+    color: white;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    padding: 8px 24px;
+    border-radius: 30px;
+    margin-bottom: 32px;
+    position: relative;
+    z-index: 3;
+    animation: fadeUp 1s ease-out;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-variant-numeric: lining-nums;
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--text-dark);
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.2s both;
+  }
+
+  .hero-title .highlight {
+    background: linear-gradient(135deg, var(--primary-deep) 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: clamp(16px, 2.5vw, 22px);
+    color: var(--text-mid);
+    margin-top: 20px;
+    font-weight: 300;
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.4s both;
+  }
+
+  .hero-date {
+    margin-top: 32px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.6s both;
+  }
+
+  .date-chip {
+    background: white;
+    border: 1.5px solid var(--primary);
+    padding: 10px 22px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--primary-deep);
+    box-shadow: 0 4px 20px rgba(184,134,11,0.1);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-mid);
+    font-size: 13px;
+    z-index: 2;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  .scroll-hint svg {
+    width: 24px;
+    height: 24px;
+    stroke: var(--primary-deep);
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* FORECAST */
+  .forecast-banner {
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1504893524553-b855bce32c67?w=1920&h=1080&fit=crop&q=80&auto=format') center 40% / cover no-repeat;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+  }
+  .forecast-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(26,21,14,0.8) 0%, rgba(44,34,21,0.85) 100%);
+    z-index: 0;
+  }
+  .forecast-banner > *:not(.photo-credit) { position: relative; z-index: 1; }
+
+  .forecast-banner h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-variant-numeric: lining-nums;
+    font-size: clamp(32px, 5vw, 44px);
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .forecast-banner p {
+    font-size: clamp(15px, 2vw, 18px);
+    opacity: 0.85;
+    max-width: 700px;
+    margin: 0 auto 48px;
+    line-height: 1.8;
+  }
+
+  .forecast-grid {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: nowrap;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .forecast-card {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 20px;
+    padding: 32px 40px;
+    backdrop-filter: blur(12px);
+    min-width: 180px;
+  }
+
+  .forecast-card .label {
+    font-size: 13px;
+    opacity: 0.7;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .forecast-card .value {
+    font-family: 'Cormorant Garamond', serif;
+    font-variant-numeric: lining-nums;
+    font-size: clamp(26px, 3.5vw, 34px);
+    font-weight: 700;
+    margin-top: 10px;
+    color: var(--primary);
+  }
+
+  .forecast-card .note {
+    font-size: 13px;
+    opacity: 0.6;
+    margin-top: 6px;
+  }
+
+  /* Timeline */
+  .bloom-timeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    max-width: 700px;
+    margin: 40px auto 0;
+    position: relative;
+  }
+  .bloom-timeline::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0; right: 0;
+    height: 2px;
+    background: rgba(255,255,255,0.2);
+    transform: translateY(-50%);
+  }
+  .bloom-stage {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    padding: 0 6px;
+  }
+  .bloom-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    border: 2px solid rgba(255,255,255,0.5);
+    margin: 0 auto 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .bloom-stage.active .bloom-dot {
+    background: var(--primary);
+    border-color: white;
+    box-shadow: 0 0 12px rgba(184,134,11,0.6);
+  }
+  .bloom-stage.highlight .bloom-dot {
+    width: 18px; height: 18px;
+    background: #FFD700;
+    border-color: white;
+    box-shadow: 0 0 16px rgba(255,215,0,0.5);
+  }
+  .bloom-date {
+    font-size: 13px;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 2px;
+  }
+  .bloom-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+  }
+  .bloom-stage.active .bloom-label { color: var(--primary); }
+  .bloom-stage.highlight .bloom-label {
+    color: #FFD700;
+    font-weight: 600;
+  }
+
+  /* Outfit Row */
+  .outfit-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: 740px;
+    margin: 36px auto 0;
+  }
+  .outfit-card {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 16px 20px;
+    backdrop-filter: blur(10px);
+    flex: 1;
+    min-width: 160px;
+    max-width: 240px;
+  }
+  .outfit-card .outfit-icon {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .outfit-card .outfit-text {
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* MAP SECTION */
+  .map-section-wrapper {
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=1920&h=1080&fit=crop&q=80&auto=format') center 30% / cover no-repeat;
+  }
+  .map-section-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,252,245,0.92) 0%, rgba(255,252,245,0.85) 50%, rgba(255,252,245,0.92) 100%);
+  }
+  .map-section-wrapper .map-section {
+    position: relative;
+    z-index: 1;
+  }
+  .map-section {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 20px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .map-container {
+    display: flex;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.10);
+    border: 1.5px solid rgba(184,134,11,0.3);
+    background: white;
+    height: 85vh;
+    min-height: 600px;
+    max-height: 900px;
+  }
+
+  .map-panel {
+    width: 440px;
+    min-width: 440px;
+    overflow-y: auto;
+    border-right: 1px solid #f0e8dc;
+    background: #FEFBF7;
+  }
+
+  .map-panel::-webkit-scrollbar { width: 5px; }
+  .map-panel::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+  .map-panel::-webkit-scrollbar-track { background: transparent; }
+
+  .panel-hotel {
+    padding: 20px 24px;
+    background: linear-gradient(135deg, #FDF5E6, #FFF8ED);
+    border-bottom: 1px solid #E8D8C0;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .panel-hotel:hover { background: linear-gradient(135deg, #F8ECD5, #FDF2E0); }
+
+  .panel-hotel-icon {
+    width: 44px; height: 44px; min-width: 44px;
+    border-radius: 12px;
+    background: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .panel-hotel-icon svg { width: 22px; height: 22px; fill: white; }
+
+  .panel-hotel-info { flex: 1; }
+  .panel-hotel-label { font-size: 10px; font-weight: 700; color: var(--primary); letter-spacing: 1.5px; margin-bottom: 2px; }
+  .panel-hotel-name { font-family: 'Cormorant Garamond', serif; font-variant-numeric: lining-nums; font-size: 16px; font-weight: 700; color: var(--text-dark); }
+  .panel-hotel-sub { font-size: 12px; color: var(--text-mid); margin-top: 1px; }
+
+  .panel-zone-title {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 16px 24px 10px;
+    color: var(--text-dark);
+    background: #FEFBF7;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    border-bottom: 1px solid #f0e8dc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-zone-title .zone-dot {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+  }
+
+  .panel-card {
+    padding: 18px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-bottom: 1px solid #f5f0e8;
+    position: relative;
+  }
+  .panel-card:hover { background: #FFF8ED; }
+  .panel-card.active { background: #FDF5E6; }
+  .panel-card.active::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 4px; background: var(--primary-deep); border-radius: 0 2px 2px 0;
+  }
+
+  .panel-card-head {
+    display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px;
+  }
+  .panel-card-num {
+    width: 30px; height: 30px; min-width: 30px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: white; margin-top: 1px;
+  }
+  .panel-card-num.walk { background: var(--primary-deep); }
+  .panel-card-num.metro { background: var(--accent); }
+  .panel-card-num.bonus { background: #0891B2; }
+  .panel-card-num.hidden { background: #2E7D32; }
+  .panel-card-num.food { background: #E65100; }
+
+  .panel-card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-variant-numeric: lining-nums;
+    font-size: 16px; font-weight: 700; color: var(--text-dark); line-height: 1.3;
+  }
+  .panel-card-title-en {
+    font-size: 11px; color: var(--text-mid); margin-top: 2px; font-weight: 400;
+  }
+
+  .panel-card-tags {
+    display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .panel-card-tag {
+    font-size: 11px; padding: 3px 10px; border-radius: 12px; font-weight: 500;
+  }
+  .panel-card-tag.walk { background: #FDF5E6; color: var(--primary-deep); }
+  .panel-card-tag.metro { background: #EDE7F6; color: var(--accent); }
+  .panel-card-tag.bonus { background: #E0F7FA; color: #0891B2; }
+  .panel-card-tag.hidden { background: #E8F5E8; color: #2E7D32; }
+  .panel-card-tag.food { background: #FFF3E0; color: #E65100; }
+
+  .panel-card-desc {
+    font-size: 13px; line-height: 1.7; color: var(--text-mid); margin-bottom: 12px;
+  }
+
+  .panel-card-route {
+    display: flex; flex-wrap: wrap; gap: 6px 14px;
+    padding: 10px 14px;
+    background: #F9F6F0;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .route-item {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--text-dark); font-weight: 500;
+  }
+  .route-item svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .route-item .route-label { color: var(--text-mid); font-weight: 400; }
+
+  .panel-card-meta {
+    display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-mid);
+  }
+  .panel-card-meta .meta-item { display: flex; align-items: center; gap: 4px; }
+  .panel-card-meta svg { width: 13px; height: 13px; flex-shrink: 0; opacity: 0.6; }
+
+  .panel-card-nav {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-top: 10px; font-size: 12px; font-weight: 500;
+    color: var(--primary-deep); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .panel-card-nav:hover { color: var(--night); }
+  .panel-card-nav svg { width: 12px; height: 12px; }
+
+  .map-wrapper { flex: 1; position: relative; }
+
+  @media (max-width: 900px) {
+    .map-container { flex-direction: column; height: auto; max-height: none; }
+    .map-panel { width: 100%; min-width: 100%; max-height: 50vh; border-right: none; border-bottom: 1px solid #f0e8dc; }
+    .map-wrapper { height: 400px; }
+  }
+
+  /* SECTION HEADER */
+  .section-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .section-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-variant-numeric: lining-nums;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 900;
+    color: var(--text-dark);
+  }
+  .section-header .divider {
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, var(--primary-deep), var(--accent));
+    margin: 16px auto; border-radius: 2px;
+  }
+  .section-header p {
+    color: var(--text-mid); font-size: 15px;
+    max-width: 500px; margin: 0 auto; line-height: 1.7;
+  }
+
+  /* ITINERARY HERO */
+  .itinerary-hero {
+    position: relative;
+    min-height: 50vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: url('https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=1920&h=1080&fit=crop&q=80&auto=format') center 60% / cover no-repeat;
+    overflow: hidden;
+  }
+  .itinerary-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,252,245,0.3) 0%, rgba(26,21,14,0.6) 60%, rgba(26,21,14,0.85) 100%);
+  }
+  .itinerary-hero .section-header {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0;
+  }
+  .itinerary-hero .section-header h2 { color: white; }
+  .itinerary-hero .section-header p { color: rgba(255,255,255,0.85); }
+  .itinerary-hero .section-header .divider {
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+  }
+
+  /* ITINERARY */
+  .itinerary-section {
+    padding: 60px 20px 80px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .day-block {
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .day-num {
+    width: 56px; height: 56px; min-width: 56px;
+    border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: white; font-weight: 700;
+    background: linear-gradient(135deg, var(--primary-deep), var(--accent));
+  }
+  .day-num .d-label { font-size: 10px; letter-spacing: 1px; opacity: 0.85; }
+  .day-num .d-number { font-size: 22px; line-height: 1; font-family: 'Cormorant Garamond', serif; font-variant-numeric: lining-nums; }
+
+  .day-info h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-variant-numeric: lining-nums;
+    font-size: 20px; font-weight: 700; color: var(--text-dark);
+  }
+  .day-info .day-date {
+    font-size: 13px; color: var(--text-mid); margin-top: 2px;
+  }
+
+  .day-timeline {
+    padding-left: 28px;
+    border-left: 2px solid #E8D8C0;
+    display: flex; flex-direction: column; gap: 0;
+  }
+
+  .tl-item {
+    position: relative;
+    padding: 0 0 24px 28px;
+  }
+  .tl-item:last-child { padding-bottom: 0; }
+
+  .tl-item::before {
+    content: '';
+    position: absolute; left: -7px; top: 4px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: white;
+    border: 2.5px solid var(--primary-deep);
+  }
+  .tl-item.food::before { border-color: #E65100; }
+  .tl-item.move::before { border-color: #9E9E9E; background: #E0E0E0; width: 8px; height: 8px; left: -5px; top: 6px; }
+
+  .tl-time {
+    font-size: 12px; font-weight: 700; color: var(--primary-deep);
+    margin-bottom: 3px; letter-spacing: 0.3px;
+  }
+  .tl-item.food .tl-time { color: #E65100; }
+  .tl-item.move .tl-time { color: #9E9E9E; }
+
+  .tl-title {
+    font-size: 15px; font-weight: 600; color: var(--text-dark);
+    margin-bottom: 3px;
+  }
+
+  .tl-desc {
+    font-size: 13px; line-height: 1.7; color: var(--text-mid);
+  }
+
+  .tl-tag {
+    display: inline-block;
+    font-size: 10px; font-weight: 600; padding: 2px 8px;
+    border-radius: 8px; margin-right: 4px; margin-top: 6px;
+  }
+  .tl-tag.cherry { background: #FDF5E6; color: var(--primary-deep); }
+  .tl-tag.eat { background: #FFF3E0; color: #E65100; }
+  .tl-tag.shop { background: #EDE7F6; color: var(--accent); }
+  .tl-tag.photo { background: #E8F5E8; color: #2E7D32; }
+  .tl-tag.night { background: #EDE7F6; color: #5E35B1; }
+
+  .day-tip {
+    margin-top: 16px;
+    padding: 14px 18px;
+    background: #FFF9F0;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    font-size: 13px; color: var(--text-mid); line-height: 1.7;
+  }
+  .day-tip strong { color: var(--text-dark); }
+
+  /* TIPS */
+  .tips-section {
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?w=1920&h=1080&fit=crop&q=80&auto=format') center / cover no-repeat;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+  }
+  .tips-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(253,245,230,0.9) 0%, rgba(255,248,237,0.92) 100%);
+    z-index: 0;
+  }
+  .tips-section > *:not(.photo-credit) { position: relative; z-index: 1; }
+
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .tip-card {
+    background: white;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+  }
+
+  .tip-card .tip-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 12px;
+  }
+
+  .tip-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-variant-numeric: lining-nums;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-dark);
+  }
+
+  .tip-card p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text-mid);
+  }
+
+  /* PREP HERO */
+  .prep-hero {
+    position: relative;
+    min-height: 50vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: url('https://images.unsplash.com/photo-1534445867742-43195f401b6c?w=1920&h=1080&fit=crop&q=80&auto=format') center 45% / cover no-repeat;
+    overflow: hidden;
+  }
+  .prep-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,252,245,0.3) 0%, rgba(26,21,14,0.55) 50%, rgba(26,21,14,0.85) 100%);
+  }
+  .prep-hero .section-header {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0;
+  }
+  .prep-hero .section-header h2 { color: white; }
+  .prep-hero .section-header p { color: rgba(255,255,255,0.85); }
+  .prep-hero .section-header .divider {
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+  }
+
+  /* PREP SECTION */
+  .prep-section {
+    padding: 60px 20px 80px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .prep-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    margin-top: 40px;
+  }
+
+  .prep-phase {
+    position: relative;
+    padding-left: 32px;
+    border-left: 3px solid var(--primary);
+  }
+
+  .prep-phase-label {
+    position: absolute;
+    left: -82px;
+    top: 0;
+    width: 64px;
+    text-align: right;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary-deep);
+    line-height: 1.3;
+  }
+
+  .prep-phase-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-variant-numeric: lining-nums;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+    padding-left: 4px;
+  }
+
+  .prep-phase-title::before {
+    content: '';
+    position: absolute;
+    left: -9px;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    background: var(--primary-deep);
+    border-radius: 50%;
+    border: 3px solid var(--bg);
+  }
+
+  .prep-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .prep-card {
+    background: white;
+    border-radius: 12px;
+    padding: 16px 20px;
+    border: 1px solid #E8D8C0;
+    transition: all 0.2s ease;
+  }
+
+  .prep-card:hover {
+    border-color: var(--primary-deep);
+    box-shadow: 0 4px 16px rgba(184,134,11,0.1);
+  }
+
+  .prep-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .prep-card-icon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .prep-card-icon.app { background: #5B7FFF; }
+  .prep-card-icon.book { background: var(--primary-deep); }
+  .prep-card-icon.buy { background: var(--accent); }
+  .prep-card-icon.info { background: #4CAF50; }
+
+  .prep-card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+
+  .prep-card-body {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text-mid);
+  }
+
+  .prep-card-body strong {
+    color: var(--text-dark);
+  }
+
+  .prep-highlight {
+    display: inline-block;
+    background: var(--primary-light);
+    color: var(--primary-deep);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-top: 6px;
+  }
+
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .app-item {
+    background: #F8F5EE;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .app-item-name {
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 2px;
+  }
+
+  .app-item-use {
+    font-size: 12px;
+    color: var(--text-mid);
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--bg);
+    color: var(--text-mid);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .footer .heart {
+    color: var(--primary-deep);
+    font-size: 18px;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .forecast-grid {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .forecast-card { min-width: 140px; flex: 1; }
+    .hero { min-height: 90vh; }
+    .forecast-banner { min-height: 80vh; }
+    .map-section { min-height: auto; }
+    .tips-section { min-height: 80vh; }
+    .itinerary-hero, .prep-hero { min-height: 40vh; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Particles -->
+<div class="petals-container" id="petals"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-overlay"></div>
+  <div class="hero-badge">KIZHU'S ITALY GUIDE &middot; 2026</div>
+  <h1 class="hero-title">
+    <span class="highlight">Italy</span><br>In-Depth Travel Guide
+  </h1>
+  <p class="hero-sub">From the Renaissance to the Mediterranean &middot; A Journey Through a Thousand Years of Art and Cuisine</p>
+  <div class="hero-date">
+    <span class="date-chip">Oct 8 - Oct 15</span>
+    <span class="date-chip">8 Days 7 Nights</span>
+    <span class="date-chip">Rome / Florence / Venice</span>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll to explore</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+</section>
+
+<!-- FORECAST / KEY INFO -->
+<section class="forecast-banner">
+  <h2>Italy in October &middot; The Sweet Spot</h2>
+  <p>Peak summer crowds have dispersed, but the weather remains gloriously mild. Mid-October offers comfortable temperatures, golden autumn light, and shorter queues at major attractions -- one of the best windows to experience Italy at its finest.</p>
+  <div class="forecast-grid">
+    <div class="forecast-card">
+      <div class="label">Temperature</div>
+      <div class="value">59-72&deg;F</div>
+      <div class="note">Cool mornings, warm afternoons</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">Rainfall</div>
+      <div class="value">~30%</div>
+      <div class="note">Occasional showers; pack an umbrella</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">Daylight</div>
+      <div class="value">11 hours</div>
+      <div class="note">Sunset around 6:30 PM</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">Crowd Level</div>
+      <div class="value">Low-Med</div>
+      <div class="note">Shoulder season; half the queues</div>
+    </div>
+  </div>
+
+  <!-- Info Cards -->
+  <div class="outfit-row">
+    <div class="outfit-card">
+      <div class="outfit-icon">WHAT TO WEAR</div>
+      <div class="outfit-text">Light jacket + long trousers. Layer with a sweater for mornings and evenings. Shoulders and knees must be covered for churches.</div>
+    </div>
+    <div class="outfit-card">
+      <div class="outfit-icon">ESSENTIALS</div>
+      <div class="outfit-text">Comfortable walking shoes (cobblestones everywhere), a compact umbrella, and sunscreen.</div>
+    </div>
+    <div class="outfit-card">
+      <div class="outfit-icon">CURRENCY</div>
+      <div class="outfit-text">Euro (EUR). Credit cards widely accepted. Roughly $1.10 per euro. Carry some cash for small shops.</div>
+    </div>
+  </div>
+
+  <a class="photo-credit" href="https://unsplash.com" target="_blank">Photo on Unsplash</a>
+</section>
+
+<!-- MAP / ATTRACTIONS -->
+<div class="map-section-wrapper">
+<section class="map-section">
+  <div class="section-header">
+    <h2>Must-Visit Attractions Map</h2>
+    <div class="divider"></div>
+    <p>A classic route spanning three iconic cities, from the Eternal City to the Floating City</p>
+  </div>
+  <div class="map-container">
+    <div class="map-panel">
+      <!-- Hotel -->
+      <div class="panel-hotel" data-loc="41.9009, 12.5013">
+        <div class="panel-hotel-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2L2 7v15h20V7L12 2zm0 2.5L19 8v12H5V8l7-3.5z"/></svg>
+        </div>
+        <div class="panel-hotel-info">
+          <div class="panel-hotel-label">RECOMMENDED BASE</div>
+          <div class="panel-hotel-name">Rome Termini Station Area</div>
+          <div class="panel-hotel-sub">Central transport hub, easy access to all major sights</div>
+        </div>
+      </div>
+
+      <!-- Rome -->
+      <div class="panel-zone-title">
+        <span class="zone-dot" style="background: var(--primary-deep)"></span>
+        Rome
+      </div>
+
+      <div class="panel-card" data-loc="41.8902, 12.4922">
+        <div class="panel-card-head">
+          <div class="panel-card-num walk">1</div>
+          <div>
+            <div class="panel-card-title">The Colosseum</div>
+            <div class="panel-card-title-en">Colosseo</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">World Heritage</span>
+          <span class="panel-card-tag bonus">Must See</span>
+        </div>
+        <div class="panel-card-desc">Built in 72 AD, this ancient amphitheatre once held 50,000 spectators. Book skip-the-line tickets in advance to avoid hours of queuing.</div>
+        <div class="panel-card-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            ~2 hours
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+            ~$18 (&euro;16)
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" data-loc="41.9065, 12.4536">
+        <div class="panel-card-head">
+          <div class="panel-card-num walk">2</div>
+          <div>
+            <div class="panel-card-title">Vatican Museums &amp; Sistine Chapel</div>
+            <div class="panel-card-title-en">Musei Vaticani &amp; Cappella Sistina</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">Art Masterpieces</span>
+          <span class="panel-card-tag bonus">Must See</span>
+        </div>
+        <div class="panel-card-desc">Home to Michelangelo's breathtaking ceiling frescoes. Book online well in advance -- walk-up queues can exceed 3 hours.</div>
+        <div class="panel-card-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            ~3-4 hours
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+            ~$19 (&euro;17)
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" data-loc="41.9022, 12.4539">
+        <div class="panel-card-head">
+          <div class="panel-card-num walk">3</div>
+          <div>
+            <div class="panel-card-title">St. Peter's Basilica</div>
+            <div class="panel-card-title-en">Basilica di San Pietro</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">Architectural Marvel</span>
+        </div>
+        <div class="panel-card-desc">The world's largest church, crowned by Michelangelo's dome and adorned with Bernini's baldachin. Climb to the cupola for sweeping views of Rome.</div>
+        <div class="panel-card-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            ~2 hours
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+            Free (dome climb ~$9 / &euro;8)
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" data-loc="41.8893, 12.4700">
+        <div class="panel-card-head">
+          <div class="panel-card-num food">4</div>
+          <div>
+            <div class="panel-card-title">Trastevere</div>
+            <div class="panel-card-title-en">Trastevere</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag food">Food District</span>
+          <span class="panel-card-tag hidden">Local Favorite</span>
+        </div>
+        <div class="panel-card-desc">Rome's most characterful neighborhood, laced with narrow lanes hiding family-run trattorias. The place for authentic Roman pasta.</div>
+      </div>
+
+      <!-- Florence -->
+      <div class="panel-zone-title">
+        <span class="zone-dot" style="background: var(--accent)"></span>
+        Florence
+      </div>
+
+      <div class="panel-card" data-loc="43.7677, 11.2553">
+        <div class="panel-card-head">
+          <div class="panel-card-num metro">5</div>
+          <div>
+            <div class="panel-card-title">Uffizi Gallery</div>
+            <div class="panel-card-title-en">Galleria degli Uffizi</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag metro">Renaissance Art</span>
+          <span class="panel-card-tag bonus">Must See</span>
+        </div>
+        <div class="panel-card-desc">Houses Botticelli's Primavera and Birth of Venus, alongside masterworks by Leonardo, Raphael, and Caravaggio.</div>
+        <div class="panel-card-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            ~3 hours
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+            ~$22 (&euro;20)
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" data-loc="43.7731, 11.2560">
+        <div class="panel-card-head">
+          <div class="panel-card-num metro">6</div>
+          <div>
+            <div class="panel-card-title">Florence Cathedral</div>
+            <div class="panel-card-title-en">Duomo di Firenze</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag metro">Landmark</span>
+        </div>
+        <div class="panel-card-desc">Brunelleschi's terracotta dome defines the Florence skyline. Climb 463 steps to the top for a breathtaking 360-degree panorama of the city.</div>
+        <div class="panel-card-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            ~1.5 hours
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+            ~$33 (&euro;30 combo ticket)
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" data-loc="43.7629, 11.2650">
+        <div class="panel-card-head">
+          <div class="panel-card-num hidden">7</div>
+          <div>
+            <div class="panel-card-title">Piazzale Michelangelo</div>
+            <div class="panel-card-title-en">Piazzale Michelangelo</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag photo">Best Sunset</span>
+          <span class="panel-card-tag hidden">Local Favorite</span>
+        </div>
+        <div class="panel-card-desc">The finest vantage point over Florence. At sunset, the entire city glows in warm golden light. Free.</div>
+      </div>
+
+      <!-- Venice -->
+      <div class="panel-zone-title">
+        <span class="zone-dot" style="background: #0891B2"></span>
+        Venice
+      </div>
+
+      <div class="panel-card" data-loc="45.4341, 12.3388">
+        <div class="panel-card-head">
+          <div class="panel-card-num bonus">8</div>
+          <div>
+            <div class="panel-card-title">St. Mark's Square &amp; Doge's Palace</div>
+            <div class="panel-card-title-en">Piazza San Marco &amp; Palazzo Ducale</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">World Heritage</span>
+          <span class="panel-card-tag bonus">Must See</span>
+        </div>
+        <div class="panel-card-desc">Napoleon called it "the drawing room of Europe." The Doge's Palace dazzles with gilded halls and the Bridge of Sighs connects to the old prison.</div>
+        <div class="panel-card-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            ~2-3 hours
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+            ~$28 (&euro;25)
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" data-loc="45.4854, 12.4167">
+        <div class="panel-card-head">
+          <div class="panel-card-num bonus">9</div>
+          <div>
+            <div class="panel-card-title">Burano Island</div>
+            <div class="panel-card-title-en">Isola di Burano</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag photo">Photographer's Dream</span>
+          <span class="panel-card-tag bonus">Unique Experience</span>
+        </div>
+        <div class="panel-card-desc">Every house painted a different vivid color -- Venice's most photogenic island. About 40 minutes by water bus from the main island.</div>
+      </div>
+    </div>
+
+    <!-- Google Maps Embed -->
+    <div class="map-wrapper">
+      <iframe
+        src="https://maps.google.com/maps?q=Rome+to+Florence+to+Venice+Italy&t=m&z=6&output=embed"
+        style="border:0; width:100%; height:100%;"
+        allowfullscreen=""
+        loading="lazy">
+      </iframe>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ITINERARY HERO -->
+<div class="itinerary-hero">
+  <div class="section-header">
+    <h2>8-Day Itinerary</h2>
+    <div class="divider"></div>
+    <p>Rome (3 days) + Florence (2 days) + Tuscany (1 day) + Venice (2 days)</p>
+  </div>
+  <a class="photo-credit" href="https://unsplash.com" target="_blank">Photo on Unsplash</a>
+</div>
+
+<!-- ITINERARY -->
+<section class="itinerary-section">
+
+  <!-- Day 1 -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num">
+        <span class="d-label">DAY</span>
+        <span class="d-number">1</span>
+      </div>
+      <div class="day-info">
+        <h3>Arrival in Rome &middot; First Taste of the Eternal City</h3>
+        <div class="day-date">October 8 (Thu)</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">Afternoon</div>
+        <div class="tl-title">Arrive at Fiumicino Airport (FCO)</div>
+        <div class="tl-desc">Take the Leonardo Express to Roma Termini station -- about 32 minutes, ~$15 (&euro;14).</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">4:00 PM</div>
+        <div class="tl-title">Hotel Check-in &middot; Quick Refresh</div>
+        <div class="tl-desc">Stay near Termini station for easy access to intercity trains later in the trip.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">5:30 PM</div>
+        <div class="tl-title">Trevi Fountain &amp; Spanish Steps</div>
+        <div class="tl-desc">An evening stroll to the iconic fountain and piazza. Fewer crowds than midday, and the soft light is perfect for photos.</div>
+        <span class="tl-tag photo">Photo Spot</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">7:30 PM</div>
+        <div class="tl-title">Dinner in Trastevere</div>
+        <div class="tl-desc">Your first authentic Roman meal. Try Cacio e Pepe (pepper and pecorino pasta) and Suppli (fried risotto balls).</div>
+        <span class="tl-tag eat">~$20-35/person</span>
+      </div>
+    </div>
+    <div class="day-tip"><strong>Jet Lag Tip:</strong> Try to stay awake until at least 9 PM local time on arrival day. It helps your body clock reset much faster.</div>
+  </div>
+
+  <!-- Day 2 -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num">
+        <span class="d-label">DAY</span>
+        <span class="d-number">2</span>
+      </div>
+      <div class="day-info">
+        <h3>Ancient Rome</h3>
+        <div class="day-date">October 9 (Fri)</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">8:30 AM</div>
+        <div class="tl-title">The Colosseum</div>
+        <div class="tl-desc">Arrive early to beat the crowds. Spring for the Full Experience ticket (~$27 / &euro;24) to access the underground chambers and arena floor -- standing where gladiators once fought is genuinely thrilling.</div>
+        <span class="tl-tag cherry">World Heritage</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">11:00 AM</div>
+        <div class="tl-title">Roman Forum &amp; Palatine Hill</div>
+        <div class="tl-desc">Included with the Colosseum ticket. Walk through the political heart of the ancient empire, then climb Palatine Hill for panoramic views over the ruins.</div>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">1:00 PM</div>
+        <div class="tl-title">Lunch at Roscioli</div>
+        <div class="tl-desc">One of Rome's finest deli-restaurants. Their Carbonara is legendary -- a rich, silky classic done to perfection.</div>
+        <span class="tl-tag eat">~$28-42/person</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">3:00 PM</div>
+        <div class="tl-title">The Pantheon</div>
+        <div class="tl-desc">A 2,000-year-old engineering marvel. Watch natural light pour through the oculus in the unreinforced concrete dome. Reservation required since 2023, ~$6 (&euro;5).</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">5:00 PM</div>
+        <div class="tl-title">Piazza Navona</div>
+        <div class="tl-desc">An open-air gallery of Baroque art, anchored by Bernini's Fountain of the Four Rivers. Order an Aperol Spritz and watch the street performers as the square glows in the evening light.</div>
+        <span class="tl-tag night">Stunning at Night</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 3 -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num">
+        <span class="d-label">DAY</span>
+        <span class="d-number">3</span>
+      </div>
+      <div class="day-info">
+        <h3>Vatican City &middot; The Holy See</h3>
+        <div class="day-date">October 10 (Sat)</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">8:00 AM</div>
+        <div class="tl-title">Vatican Museums</div>
+        <div class="tl-desc">Book the earliest time slot (8:00 AM) on the official website. Head straight to the Sistine Chapel to see Michelangelo's Genesis and The Last Judgment before it gets packed, then circle back for the Raphael Rooms.</div>
+        <span class="tl-tag cherry">Art Masterpieces</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">12:00 PM</div>
+        <div class="tl-title">St. Peter's Basilica</div>
+        <div class="tl-desc">Exit the museums directly into the basilica via the internal passage. Climb 551 steps to the dome (or take the elevator + 320 steps) for the highest viewpoint in Rome.</div>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">2:00 PM</div>
+        <div class="tl-title">Lunch at Pizzarium</div>
+        <div class="tl-desc">Often called "Rome's best pizza" -- rectangular slices sold by weight (Pizza al Taglio). Creative toppings, incredible dough. About $4-6 per slice.</div>
+        <span class="tl-tag eat">Outstanding Value</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">4:00 PM</div>
+        <div class="tl-title">Castel Sant'Angelo</div>
+        <div class="tl-desc">Originally Emperor Hadrian's mausoleum, later a papal fortress. The rooftop terrace at sunset, overlooking the Tiber River, is one of Rome's most romantic moments.</div>
+        <span class="tl-tag photo">Sunset Spot</span>
+      </div>
+    </div>
+    <div class="day-tip"><strong>Dress Code:</strong> The Vatican and all Italian churches require covered shoulders and knees. Sleeveless tops and shorts will get you turned away at the door.</div>
+  </div>
+
+  <!-- Day 4 -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num">
+        <span class="d-label">DAY</span>
+        <span class="d-number">4</span>
+      </div>
+      <div class="day-info">
+        <h3>Onward to Florence &middot; Heart of the Renaissance</h3>
+        <div class="day-date">October 11 (Sun)</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item move">
+        <div class="tl-time">8:30 AM</div>
+        <div class="tl-title">High-Speed Train to Florence</div>
+        <div class="tl-desc">Roma Termini to Firenze SMN via Frecciarossa -- about 1.5 hours. Book early for fares as low as ~$28-44 (&euro;25-40).</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">10:30 AM</div>
+        <div class="tl-title">Drop Luggage &middot; Head Out</div>
+        <div class="tl-desc">Florence's historic center is wonderfully compact. Everything is walkable.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">11:00 AM</div>
+        <div class="tl-title">Florence Cathedral (Duomo)</div>
+        <div class="tl-desc">First, admire the pink-white-green marble facade from outside. Then tackle the 463 steps to the top of Brunelleschi's dome -- no elevator, but the panorama is worth every step.</div>
+        <span class="tl-tag cherry">Landmark</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">1:00 PM</div>
+        <div class="tl-title">Lunch at Mercato Centrale</div>
+        <div class="tl-desc">The upstairs food hall is a one-stop tour of Italian flavors. Don't miss the Lampredotto (tripe sandwich, ~$5) and truffle pasta.</div>
+        <span class="tl-tag eat">Local Eats</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">3:00 PM</div>
+        <div class="tl-title">Uffizi Gallery</div>
+        <div class="tl-desc">The pinnacle of Renaissance art. Botticelli's Birth of Venus and Leonardo's Annunciation live here. Afternoon slots tend to be less crowded.</div>
+        <span class="tl-tag cherry">Renaissance</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">6:30 PM</div>
+        <div class="tl-title">Sunset at Piazzale Michelangelo</div>
+        <div class="tl-desc">A 20-minute uphill walk (or take bus 12/13). At golden hour, the Arno River mirrors the skyline and the entire city seems to glow.</div>
+        <span class="tl-tag photo">Best Sunset</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 5 -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num">
+        <span class="d-label">DAY</span>
+        <span class="d-number">5</span>
+      </div>
+      <div class="day-info">
+        <h3>Florence Deep Dive &middot; Crafts and Cuisine</h3>
+        <div class="day-date">October 12 (Mon)</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">9:00 AM</div>
+        <div class="tl-title">Accademia Gallery</div>
+        <div class="tl-desc">Come face to face with Michelangelo's David -- 1.7 times life-size. When you see the veins carved into the marble, you understand what genius truly means.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">11:00 AM</div>
+        <div class="tl-title">Ponte Vecchio &middot; Leather Goods</div>
+        <div class="tl-desc">This medieval bridge is lined with jewelers and goldsmiths. At the nearby San Lorenzo leather market, you can find handmade wallets and belts at fair prices.</div>
+        <span class="tl-tag shop">Shopping</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">12:30 PM</div>
+        <div class="tl-title">Bistecca alla Fiorentina</div>
+        <div class="tl-desc">The legendary Florentine T-bone steak, priced by the kilogram -- charred on the outside, beautifully rare inside. Try Trattoria Mario or Buca Mario.</div>
+        <span class="tl-tag eat">~$50-70/person</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">3:00 PM</div>
+        <div class="tl-title">Medici Chapels &amp; San Lorenzo</div>
+        <div class="tl-desc">The burial place of the Medici dynasty. Michelangelo's New Sacristy is a masterful fusion of architecture and sculpture.</div>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">4:30 PM</div>
+        <div class="tl-title">Gelato Time</div>
+        <div class="tl-desc">Florence is the birthplace of gelato. Try Vivoli (open since 1930) or La Carraia (exceptional quality, great prices). About $3-4 per serving.</div>
+        <span class="tl-tag eat">Dessert</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 6 -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num">
+        <span class="d-label">DAY</span>
+        <span class="d-number">6</span>
+      </div>
+      <div class="day-info">
+        <h3>Tuscan Countryside &middot; Rolling Hills and Wine</h3>
+        <div class="day-date">October 13 (Tue)</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">9:00 AM</div>
+        <div class="tl-title">Rent a Car / Join a Day Tour</div>
+        <div class="tl-desc">Drive the SR222 (Chiantigiana road) through rolling vineyards and olive groves. Non-drivers can join a local day tour for ~$55-85 per person.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">10:30 AM</div>
+        <div class="tl-title">San Gimignano</div>
+        <div class="tl-desc">"The Medieval Manhattan" -- 14 stone towers rising from the Tuscan hills. Gelateria Dondoli here has won the world gelato championship multiple times.</div>
+        <span class="tl-tag cherry">Medieval Town</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">12:30 PM</div>
+        <div class="tl-title">Winery Lunch in Chianti</div>
+        <div class="tl-desc">Sip Chianti Classico surrounded by vineyards and enjoy rustic Tuscan cuisine. Wine tasting + lunch runs about ~$28-42.</div>
+        <span class="tl-tag eat">Winery Experience</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">3:00 PM</div>
+        <div class="tl-title">Siena</div>
+        <div class="tl-desc">The shell-shaped Piazza del Campo is arguably Italy's most beautiful medieval square. The cathedral's striking black-and-white striped facade is unforgettable.</div>
+        <span class="tl-tag photo">Photo Spot</span>
+      </div>
+    </div>
+    <div class="day-tip"><strong>Driving Warning:</strong> Italian city centers enforce ZTL zones (Zona a Traffico Limitato). Drive into one and you'll be automatically photographed and fined ~$70-110. Check your route carefully.</div>
+  </div>
+
+  <!-- Day 7 -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num">
+        <span class="d-label">DAY</span>
+        <span class="d-number">7</span>
+      </div>
+      <div class="day-info">
+        <h3>Venice &middot; The Floating Labyrinth</h3>
+        <div class="day-date">October 14 (Wed)</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item move">
+        <div class="tl-time">8:00 AM</div>
+        <div class="tl-title">High-Speed Train to Venice</div>
+        <div class="tl-desc">Firenze SMN to Venezia Santa Lucia -- about 2 hours, ~$28-55 (&euro;25-50). Step off the train and the Grand Canal is right there.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">10:30 AM</div>
+        <div class="tl-title">Grand Canal by Vaporetto</div>
+        <div class="tl-desc">Buy a 24-hour vaporetto pass (~$25 / &euro;23) and take Line 1 from the station to St. Mark's. It's the world's most spectacular bus ride, gliding past centuries of palazzos.</div>
+        <span class="tl-tag cherry">Classic Experience</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">12:00 PM</div>
+        <div class="tl-title">St. Mark's Square &amp; Doge's Palace</div>
+        <div class="tl-desc">Experience "Europe's finest drawing room" where Byzantine meets Gothic. Inside the palace, the golden staircase and Tintoretto's Paradise -- the world's largest oil painting -- are staggering.</div>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">2:00 PM</div>
+        <div class="tl-title">Cicchetti at a Bacaro</div>
+        <div class="tl-desc">Venice's answer to tapas -- stand at the bar, order small bites, and wash them down with a Spritz. Try Cantina Do Spade. About ~$8-14.</div>
+        <span class="tl-tag eat">Local Specialty</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">4:00 PM</div>
+        <div class="tl-title">Get Lost in the Alleys</div>
+        <div class="tl-desc">Put away the map and wander. Getting lost is the best way to experience Venice -- every turn reveals a hidden campo, a quiet canal, or a stunning facade.</div>
+        <span class="tl-tag photo">Street Photography</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">6:00 PM</div>
+        <div class="tl-title">Sunset at Rialto Bridge</div>
+        <div class="tl-desc">The oldest bridge over the Grand Canal. At sunset, golden light plays across the water as gondolas drift beneath the arches.</div>
+        <span class="tl-tag night">Sunset Spot</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 8 -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num">
+        <span class="d-label">DAY</span>
+        <span class="d-number">8</span>
+      </div>
+      <div class="day-info">
+        <h3>Burano Island &amp; Departure</h3>
+        <div class="day-date">October 15 (Thu)</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">8:00 AM</div>
+        <div class="tl-title">Burano Island</div>
+        <div class="tl-desc">Take the Line 12 vaporetto from Fondamente Nove -- about 40 minutes. Early morning means fewer tourists, and the rainbow-colored houses look their best in soft morning light.</div>
+        <span class="tl-tag photo">Photographer's Dream</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">10:30 AM</div>
+        <div class="tl-title">Murano Island</div>
+        <div class="tl-desc">A convenient stop on the way back. Watch master glassblowers shape molten Murano glass in real time, and pick up unique souvenirs.</div>
+        <span class="tl-tag shop">Artisan Craft</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">12:00 PM</div>
+        <div class="tl-title">One Last Italian Meal</div>
+        <div class="tl-desc">Back on the main island for a farewell feast. Spaghetti al Nero di Seppia (squid ink pasta) is Venice's signature dish -- jet-black noodles bursting with the taste of the sea.</div>
+        <span class="tl-tag eat">Venetian Classic</span>
+      </div>
+      <div class="tl-item move">
+        <div class="tl-time">2:00 PM</div>
+        <div class="tl-title">Head to the Airport / Departure</div>
+        <div class="tl-desc">Fly out of Venice Marco Polo Airport, or take the high-speed train back to Rome (~3.5 hours) for a connecting flight. Water bus to VCE airport is ~$17 (&euro;15).</div>
+      </div>
+    </div>
+    <div class="day-tip"><strong>Final Reminder:</strong> Allow plenty of time. Water transport in Venice is slower than you'd expect -- give yourself at least 3 hours before your flight.</div>
+  </div>
+
+</section>
+
+<!-- TIPS -->
+<section class="tips-section">
+  <div class="section-header">
+    <h2>Travel Tips</h2>
+    <div class="divider"></div>
+    <p>Practical advice to make your Italian adventure smoother</p>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><rect x="4" y="8" width="32" height="24" rx="3" stroke="#8B6508" stroke-width="2.5"/><circle cx="20" cy="20" r="6" stroke="#8B6508" stroke-width="2"/><path d="M8 14h4M28 14h4" stroke="#8B6508" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <h3>Visa &amp; Entry</h3>
+      <p>US, UK, Canadian, and Australian passport holders can enter Italy visa-free for up to 90 days within the Schengen area. Carry proof of accommodation and return flights just in case.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><rect x="8" y="4" width="24" height="32" rx="4" stroke="#8B6508" stroke-width="2.5"/><circle cx="20" cy="30" r="2" fill="#8B6508"/><rect x="14" y="10" width="12" height="14" rx="1" stroke="#8B6508" stroke-width="1.5"/></svg>
+      </div>
+      <h3>Phone &amp; Data</h3>
+      <p>Get an eSIM before you go (Airalo, Holafly) for instant activation on arrival. Or buy a TIM / Vodafone tourist SIM at the airport for ~$11-22 (&euro;10-20) covering 7 days of data.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M20 4L6 14v22h28V14L20 4z" stroke="#8B6508" stroke-width="2.5" stroke-linejoin="round"/><rect x="15" y="22" width="10" height="14" rx="1" stroke="#8B6508" stroke-width="2"/></svg>
+      </div>
+      <h3>Where to Stay</h3>
+      <p>Rome: near Termini station (transit hub). Florence: within the historic center (everything is walkable). Venice: San Marco or Cannaregio district on the main island.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="16" stroke="#8B6508" stroke-width="2.5"/><path d="M14 20h12M20 14v12" stroke="#8B6508" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </div>
+      <h3>Budget</h3>
+      <p>A mid-range daily budget runs roughly $200-280 per person (hotels, meals, tickets, transport). Booking tickets online in advance saves both money and hours of queuing.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M20 6a14 14 0 110 28 14 14 0 010-28z" stroke="#8B6508" stroke-width="2.5"/><path d="M20 14v8l5 3" stroke="#8B6508" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h3>Safety &amp; Scams</h3>
+      <p>Pickpockets are active around Rome's train stations and major tourist sites. Keep valuables in front pockets or a crossbody bag. Never sign any "petitions" on the street -- it's a common scam.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M10 28c0-10 10-20 10-20s10 10 10 20c0 4-4 8-10 8s-10-4-10-8z" stroke="#8B6508" stroke-width="2.5"/><circle cx="20" cy="24" r="4" stroke="#8B6508" stroke-width="2"/></svg>
+      </div>
+      <h3>Dining Culture</h3>
+      <p>Lunch runs 12:30-2:30 PM, dinner starts after 7:30 PM. A "coperto" (cover charge) of ~$2-3 per person is standard. And Italians never order cappuccino after noon -- when in Rome, do as the Romans do.</p>
+    </div>
+  </div>
+  <a class="photo-credit" href="https://unsplash.com" target="_blank">Photo on Unsplash</a>
+</section>
+
+<!-- PREP HERO -->
+<div class="prep-hero">
+  <div class="section-header">
+    <h2>Pre-Trip Checklist</h2>
+    <div class="divider"></div>
+    <p>A countdown to make sure everything is in order</p>
+  </div>
+  <a class="photo-credit" href="https://unsplash.com" target="_blank">Photo on Unsplash</a>
+</div>
+
+<!-- PREP CHECKLIST -->
+<section class="prep-section">
+  <div class="prep-timeline">
+
+    <div class="prep-phase">
+      <div class="prep-phase-label">2 Months<br>Before</div>
+      <div class="prep-phase-title">Flights &amp; Major Bookings</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon book">
+              <svg viewBox="0 0 20 20" fill="white" width="14" height="14"><rect x="3" y="2" width="14" height="16" rx="2"/></svg>
+            </div>
+            <div class="prep-card-title">Check Visa Requirements</div>
+          </div>
+          <div class="prep-card-body">
+            Most Western passport holders enjoy visa-free entry for up to 90 days. If you need a Schengen visa, apply at least 6-8 weeks ahead.<br>
+            <strong>Required documents vary by nationality</strong> -- check with your local Italian embassy or consulate.<br>
+            <span class="prep-highlight">Processing typically takes 5-15 business days</span>
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon buy">
+              <svg viewBox="0 0 20 20" fill="white" width="14" height="14"><path d="M3 5h14l-2 10H5L3 5zm4 12a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm6 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>
+            </div>
+            <div class="prep-card-title">Book Flights</div>
+          </div>
+          <div class="prep-card-body">
+            Mid-October flights are typically 30-40% cheaper than peak summer. Direct flights from major US/UK hubs to Rome run about 9-11 hours.<br>
+            <strong>Expect to pay:</strong> ~$600-1,200 round trip (booked 2 months ahead)
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon book">
+              <svg viewBox="0 0 20 20" fill="white" width="14" height="14"><rect x="3" y="2" width="14" height="16" rx="2"/></svg>
+            </div>
+            <div class="prep-card-title">Reserve Top Attractions</div>
+          </div>
+          <div class="prep-card-body">
+            <strong>Must book in advance:</strong> Vatican Museums, Uffizi Gallery, Accademia Gallery (David), Colosseum Full Experience<br>
+            <strong>Recommended:</strong> Duomo dome climb, Doge's Palace<br>
+            <span class="prep-highlight">Popular time slots sell out weeks ahead</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prep-phase">
+      <div class="prep-phase-label">2 Weeks<br>Before</div>
+      <div class="prep-phase-title">Transport &amp; Connectivity</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon app">
+              <svg viewBox="0 0 20 20" fill="white" width="14" height="14"><path d="M4 4h12v12H4z"/></svg>
+            </div>
+            <div class="prep-card-title">Intercity Train Tickets</div>
+          </div>
+          <div class="prep-card-body">
+            Book on <strong>Trenitalia</strong> or <strong>Italo</strong> websites. Early-bird "Super Economy" fares start from just ~$10 (&euro;9).<br>
+            Rome to Florence ~1.5h | Florence to Venice ~2h
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon app">
+              <svg viewBox="0 0 20 20" fill="white" width="14" height="14"><path d="M4 4h12v12H4z"/></svg>
+            </div>
+            <div class="prep-card-title">eSIM / SIM Card</div>
+          </div>
+          <div class="prep-card-body">
+            Recommended: <strong>Airalo</strong> or <strong>Holafly</strong> eSIM (phone must support eSIM). Alternatively, buy a TIM Tourist SIM at the airport on arrival.
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon info">
+              <svg viewBox="0 0 20 20" fill="white" width="14" height="14"><circle cx="10" cy="10" r="8"/></svg>
+            </div>
+            <div class="prep-card-title">Download Offline Maps</div>
+          </div>
+          <div class="prep-card-body">
+            Save Rome, Florence, and Venice offline in Google Maps. Venice's labyrinthine alleys make offline navigation an absolute lifesaver.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prep-phase">
+      <div class="prep-phase-label">3 Days<br>Before</div>
+      <div class="prep-phase-title">Packing &amp; Final Checks</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon buy">
+              <svg viewBox="0 0 20 20" fill="white" width="14" height="14"><path d="M3 5h14l-2 10H5L3 5z"/></svg>
+            </div>
+            <div class="prep-card-title">Packing List</div>
+          </div>
+          <div class="prep-card-body">
+            <strong>Must-have:</strong> Passport, credit cards (Visa/Mastercard), European plug adapter (Type C/L round pins), comfortable walking shoes, light jacket, compact umbrella<br>
+            <strong>Good to have:</strong> Portable charger, a shawl for church visits, sunglasses, sunscreen<br>
+            <strong>Leave behind:</strong> Excessive cash (card payments are everywhere), heavy winter coats (October is mild)
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon info">
+              <svg viewBox="0 0 20 20" fill="white" width="14" height="14"><circle cx="10" cy="10" r="8"/></svg>
+            </div>
+            <div class="prep-card-title">Essential Apps</div>
+          </div>
+          <div class="prep-card-body">
+            <div class="app-grid">
+              <div class="app-item">
+                <div class="app-item-name">Google Maps</div>
+                <div class="app-item-use">Navigation &amp; offline maps</div>
+              </div>
+              <div class="app-item">
+                <div class="app-item-name">Trenitalia</div>
+                <div class="app-item-use">Train tickets &amp; schedules</div>
+              </div>
+              <div class="app-item">
+                <div class="app-item-name">Citymapper</div>
+                <div class="app-item-use">City transit routing</div>
+              </div>
+              <div class="app-item">
+                <div class="app-item-name">Google Translate</div>
+                <div class="app-item-use">Camera mode for menus</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>
+    <span class="heart">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="#8B6508" style="vertical-align: middle"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </span>
+  </p>
+  <p>Buon Viaggio! Wishing you an unforgettable journey through Italy</p>
+  <p style="margin-top: 8px; font-size: 11px; opacity: 0.6;">
+    All photos from Unsplash &middot; Prices are estimates and may vary &middot; October 2026
+  </p>
+</footer>
+
+<!-- SCRIPTS -->
+<script>
+  // === Italian Mini Flags — sparse, evenly spaced ===
+  (function() {
+    const container = document.getElementById('petals');
+    let activeCount = 0;
+    const MAX = 6;
+
+    function createFlag() {
+      if (activeCount >= MAX) { setTimeout(createFlag, 2000); return; }
+      activeCount++;
+      const flag = document.createElement('div');
+      flag.className = 'mini-flag';
+      const scale = 0.7 + Math.random() * 0.8;
+      flag.style.width = (18 * scale) + 'px';
+      flag.style.height = (12 * scale) + 'px';
+      // Divide screen into zones to avoid overlap
+      const zone = Math.floor(Math.random() * 5);
+      flag.style.left = (zone * 20 + Math.random() * 15) + '%';
+      flag.innerHTML = '<div class="stripe stripe-g"></div><div class="stripe stripe-w"></div><div class="stripe stripe-r"></div>';
+      const duration = Math.random() * 4 + 10;
+      flag.style.animationDuration = duration + 's';
+      container.appendChild(flag);
+      setTimeout(() => { flag.remove(); activeCount--; createFlag(); }, duration * 1000);
+    }
+
+    // Stagger initial launches so they don't all appear at once
+    for (let i = 0; i < MAX; i++) {
+      setTimeout(createFlag, i * 2500);
+    }
+  })();
+
+  // === Intersection Observer ===
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.tip-card, .forecast-card, .day-block, .prep-phase').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1)';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>

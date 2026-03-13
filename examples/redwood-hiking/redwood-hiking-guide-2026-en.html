@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>US Redwood & Sequoia Parks Hiking Guide 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Karla:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #A0522D;
+    --primary-deep: #6B2D0F;
+    --primary-light: #F5EDE6;
+    --accent: #C8884E;
+    --bg: #FAF6F2;
+    --text-dark: #2C1810;
+    --text-mid: #7A5C4A;
+    --night: #1A0E08;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Karla', sans-serif;
+    background: var(--bg);
+    color: var(--text-dark);
+    overflow-x: hidden;
+    font-variant-numeric: lining-nums;
+  }
+
+  .petals-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1000;
+    overflow: hidden;
+  }
+
+  /* Fireflies */
+  .firefly {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: radial-gradient(circle, rgba(200,168,78,0.9) 0%, rgba(200,168,78,0) 70%);
+    border-radius: 50%;
+    filter: blur(0.5px);
+    animation: fireflyFloat ease-in-out infinite;
+  }
+
+  @keyframes fireflyFloat {
+    0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.2; }
+    25% { transform: translate(15px, -20px) scale(1.5); opacity: 0.8; }
+    50% { transform: translate(-10px, -35px) scale(1); opacity: 0.3; }
+    75% { transform: translate(20px, -15px) scale(1.8); opacity: 0.9; }
+  }
+
+  .photo-credit {
+    position: absolute;
+    bottom: 12px;
+    right: 16px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    z-index: 2;
+    text-decoration: none;
+  }
+  .photo-credit:hover { color: rgba(255,255,255,0.8); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: url('https://plus.unsplash.com/premium_photo-1744873785108-cfdb3e855b4f?w=1920&h=1080&fit=crop&q=80&auto=format') center/cover no-repeat;
+    padding: 40px 20px;
+    overflow: hidden;
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(245,237,230,0.8) 0%, rgba(250,246,242,0.85) 50%, rgba(255,255,255,0.92) 100%);
+    z-index: 1;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    left: -100px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(160,82,45,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 8s ease-in-out infinite;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px;
+    right: -80px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(200,168,78,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 10s ease-in-out infinite reverse;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(30px, -20px); }
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--primary-deep), var(--accent));
+    color: white;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    padding: 8px 24px;
+    border-radius: 30px;
+    margin-bottom: 32px;
+    position: relative;
+    z-index: 3;
+    animation: fadeUp 1s ease-out;
+  }
+
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--text-dark);
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.2s both;
+  }
+
+  .hero-title .highlight {
+    background: linear-gradient(135deg, var(--primary-deep) 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: clamp(16px, 2.5vw, 22px);
+    color: var(--text-mid);
+    margin-top: 20px;
+    font-weight: 300;
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.4s both;
+  }
+
+  .hero-date {
+    margin-top: 32px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1s ease-out 0.6s both;
+  }
+
+  .date-chip {
+    background: white;
+    border: 1.5px solid var(--primary);
+    padding: 10px 22px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--primary-deep);
+    box-shadow: 0 4px 20px rgba(160,82,45,0.1);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-mid);
+    font-size: 13px;
+    z-index: 2;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  .scroll-hint svg { width: 24px; height: 24px; stroke: var(--primary-deep); }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* FORECAST */
+  .forecast-banner {
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1759188534271-be7832eff679?w=1920&h=1080&fit=crop&q=80&auto=format') center 40% / cover no-repeat;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+  }
+  .forecast-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(26,14,8,0.82) 0%, rgba(107,45,15,0.7) 100%);
+    z-index: 0;
+  }
+  .forecast-banner > *:not(.photo-credit) { position: relative; z-index: 1; }
+
+  .forecast-banner h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(32px, 5vw, 44px);
+    font-weight: 400;
+    margin-bottom: 16px;
+  }
+
+  .forecast-banner p {
+    font-size: clamp(15px, 2vw, 18px);
+    opacity: 0.85;
+    max-width: 700px;
+    margin: 0 auto 48px;
+    line-height: 1.8;
+  }
+
+  .forecast-grid {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: nowrap;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .forecast-card {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 20px;
+    padding: 32px 40px;
+    backdrop-filter: blur(12px);
+    min-width: 180px;
+  }
+  .forecast-card .label { font-size: 13px; opacity: 0.7; letter-spacing: 1.5px; text-transform: uppercase; }
+  .forecast-card .value { font-family: 'DM Serif Display', serif; font-size: clamp(26px, 3.5vw, 34px); font-weight: 400; margin-top: 10px; color: var(--primary); }
+  .forecast-card .note { font-size: 13px; opacity: 0.6; margin-top: 6px; }
+
+  /* Outfit Row */
+  .outfit-row {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    max-width: 740px; margin: 36px auto 0;
+  }
+  .outfit-card {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px; padding: 16px 20px; backdrop-filter: blur(10px);
+    flex: 1; min-width: 160px; max-width: 240px;
+  }
+  .outfit-card .outfit-icon { font-size: 11px; font-weight: 700; color: var(--primary); letter-spacing: 1px; margin-bottom: 6px; }
+  .outfit-card .outfit-text { font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.85); }
+
+  /* MAP SECTION */
+  .map-section-wrapper {
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1755299159552-e7d276b62897?w=1920&h=1080&fit=crop&q=80&auto=format') center 30% / cover no-repeat;
+  }
+  .map-section-wrapper::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(250,246,242,0.92) 0%, rgba(250,246,242,0.85) 50%, rgba(250,246,242,0.92) 100%);
+  }
+  .map-section-wrapper .map-section { position: relative; z-index: 1; }
+  .map-section {
+    min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+    padding: 60px 20px 40px; max-width: 1400px; margin: 0 auto;
+  }
+
+  .map-container {
+    display: flex; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.10); border: 1.5px solid rgba(160,82,45,0.3);
+    background: white; height: 85vh; min-height: 600px; max-height: 900px;
+  }
+
+  .map-panel {
+    width: 440px; min-width: 440px; overflow-y: auto;
+    border-right: 1px solid #E0D5CC; background: #FBF6F2;
+  }
+  .map-panel::-webkit-scrollbar { width: 5px; }
+  .map-panel::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+
+  .panel-zone-title {
+    font-size: 13px; font-weight: 700; padding: 16px 24px 10px; color: var(--text-dark);
+    background: #FBF6F2; position: sticky; top: 0; z-index: 2;
+    border-bottom: 1px solid #E0D5CC; display: flex; align-items: center; gap: 8px;
+  }
+  .panel-zone-title .zone-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .panel-card {
+    padding: 18px 24px; cursor: default; transition: all 0.2s;
+    border-bottom: 1px solid #E8DDD4; position: relative;
+  }
+  .panel-card:hover { background: #F0E8E0; }
+
+  .panel-card-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+  .panel-card-num {
+    width: 30px; height: 30px; min-width: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: white; margin-top: 1px;
+  }
+  .panel-card-num.walk { background: var(--primary-deep); }
+  .panel-card-num.metro { background: var(--accent); }
+  .panel-card-num.bonus { background: #0891B2; }
+  .panel-card-num.hidden { background: #2E7D32; }
+
+  .panel-card-title { font-family: 'DM Serif Display', serif; font-size: 16px; font-weight: 400; color: var(--text-dark); line-height: 1.3; }
+  .panel-card-title-en { font-size: 11px; color: var(--text-mid); margin-top: 2px; font-weight: 400; }
+
+  .panel-card-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+  .panel-card-tag { font-size: 11px; padding: 3px 10px; border-radius: 12px; font-weight: 500; }
+  .panel-card-tag.walk { background: #F0E4D8; color: var(--primary-deep); }
+  .panel-card-tag.metro { background: #FDF5E6; color: #8B6508; }
+  .panel-card-tag.bonus { background: #E0F7FA; color: #0891B2; }
+  .panel-card-tag.hidden { background: #E8F5E8; color: #2E7D32; }
+
+  .panel-card-desc { font-size: 13px; line-height: 1.7; color: var(--text-mid); margin-bottom: 12px; }
+
+  .panel-card-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-mid); }
+  .panel-card-meta .meta-item { display: flex; align-items: center; gap: 4px; }
+  .panel-card-meta svg { width: 13px; height: 13px; flex-shrink: 0; opacity: 0.6; }
+
+  .map-wrapper { flex: 1; position: relative; }
+
+  @media (max-width: 900px) {
+    .map-container { flex-direction: column; height: auto; max-height: none; }
+    .map-panel { width: 100%; min-width: 100%; max-height: 50vh; border-right: none; border-bottom: 1px solid #E0D5CC; }
+    .map-wrapper { height: 400px; }
+  }
+
+  /* SECTION HEADER */
+  .section-header { text-align: center; margin-bottom: 40px; }
+  .section-header h2 { font-family: 'DM Serif Display', serif; font-size: clamp(28px, 4vw, 40px); font-weight: 400; color: var(--text-dark); }
+  .section-header .divider { width: 60px; height: 3px; background: linear-gradient(90deg, var(--primary-deep), var(--accent)); margin: 16px auto; border-radius: 2px; }
+  .section-header p { color: var(--text-mid); font-size: 15px; max-width: 500px; margin: 0 auto; line-height: 1.7; }
+
+  /* ITINERARY HERO */
+  .itinerary-hero {
+    position: relative; min-height: 50vh; display: flex; align-items: center; justify-content: center;
+    background: url('https://images.unsplash.com/photo-1758438919146-f3f59a6d2544?w=1920&h=1080&fit=crop&q=80&auto=format') center 60% / cover no-repeat;
+    overflow: hidden;
+  }
+  .itinerary-hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(250,246,242,0.3) 0%, rgba(26,14,8,0.6) 60%, rgba(26,14,8,0.85) 100%);
+  }
+  .itinerary-hero .section-header { position: relative; z-index: 1; margin-bottom: 0; }
+  .itinerary-hero .section-header h2 { color: white; }
+  .itinerary-hero .section-header p { color: rgba(255,255,255,0.85); }
+  .itinerary-hero .section-header .divider { background: linear-gradient(90deg, var(--primary), var(--accent)); }
+
+  /* ITINERARY */
+  .itinerary-section { padding: 60px 20px 80px; max-width: 900px; margin: 0 auto; }
+  .day-block { margin-bottom: 48px; position: relative; }
+  .day-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+  .day-num {
+    width: 56px; height: 56px; min-width: 56px; border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: white; font-weight: 700; background: linear-gradient(135deg, var(--primary-deep), var(--accent));
+  }
+  .day-num .d-label { font-size: 10px; letter-spacing: 1px; opacity: 0.85; }
+  .day-num .d-number { font-size: 22px; line-height: 1; font-family: 'DM Serif Display', serif; }
+  .day-info h3 { font-family: 'DM Serif Display', serif; font-size: 20px; font-weight: 400; color: var(--text-dark); }
+  .day-info .day-date { font-size: 13px; color: var(--text-mid); margin-top: 2px; }
+
+  .day-timeline { padding-left: 28px; border-left: 2px solid #C8DCC8; display: flex; flex-direction: column; gap: 0; }
+  .tl-item { position: relative; padding: 0 0 24px 28px; }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-item::before {
+    content: ''; position: absolute; left: -7px; top: 4px;
+    width: 12px; height: 12px; border-radius: 50%; background: white; border: 2.5px solid var(--primary-deep);
+  }
+  .tl-item.food::before { border-color: #E65100; }
+  .tl-item.move::before { border-color: #9E9E9E; background: #E0E0E0; width: 8px; height: 8px; left: -5px; top: 6px; }
+
+  .tl-time { font-size: 12px; font-weight: 700; color: var(--primary-deep); margin-bottom: 3px; }
+  .tl-item.food .tl-time { color: #E65100; }
+  .tl-item.move .tl-time { color: #9E9E9E; }
+  .tl-title { font-size: 15px; font-weight: 600; color: var(--text-dark); margin-bottom: 3px; }
+  .tl-desc { font-size: 13px; line-height: 1.7; color: var(--text-mid); }
+
+  .tl-tag { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 8px; margin-right: 4px; margin-top: 6px; }
+  .tl-tag.cherry { background: #F0E4D8; color: var(--primary-deep); }
+  .tl-tag.eat { background: #FFF3E0; color: #E65100; }
+  .tl-tag.shop { background: #FDF5E6; color: #8B6508; }
+  .tl-tag.photo { background: #E8F5E8; color: #2E7D32; }
+  .tl-tag.night { background: #EDE7F6; color: #5E35B1; }
+
+  .day-tip {
+    margin-top: 16px; padding: 14px 18px; background: #F0F8F0;
+    border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0;
+    font-size: 13px; color: var(--text-mid); line-height: 1.7;
+  }
+  .day-tip strong { color: var(--text-dark); }
+
+  /* TIPS */
+  .tips-section {
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1752358870532-6bf5c33df49b?w=1920&h=1080&fit=crop&q=80&auto=format') center / cover no-repeat;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px;
+  }
+  .tips-section::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(228,240,232,0.9) 0%, rgba(240,248,240,0.92) 100%);
+    z-index: 0;
+  }
+  .tips-section > *:not(.photo-credit) { position: relative; z-index: 1; }
+
+  .tips-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px; max-width: 1000px; margin: 0 auto;
+  }
+  .tip-card { background: white; border-radius: 16px; padding: 28px; box-shadow: 0 2px 16px rgba(0,0,0,0.04); }
+  .tip-card .tip-icon { width: 40px; height: 40px; margin-bottom: 12px; }
+  .tip-card h3 { font-family: 'DM Serif Display', serif; font-size: 17px; font-weight: 400; margin-bottom: 8px; color: var(--text-dark); }
+  .tip-card p { font-size: 13px; line-height: 1.8; color: var(--text-mid); }
+
+  /* PREP HERO */
+  .prep-hero {
+    position: relative; min-height: 50vh; display: flex; align-items: center; justify-content: center;
+    background: url('https://images.unsplash.com/photo-1758032453115-17b2c2b076f5?w=1920&h=1080&fit=crop&q=80&auto=format') center 45% / cover no-repeat;
+    overflow: hidden;
+  }
+  .prep-hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(250,246,242,0.3) 0%, rgba(26,14,8,0.55) 50%, rgba(26,14,8,0.85) 100%);
+  }
+  .prep-hero .section-header { position: relative; z-index: 1; margin-bottom: 0; }
+  .prep-hero .section-header h2 { color: white; }
+  .prep-hero .section-header p { color: rgba(255,255,255,0.85); }
+  .prep-hero .section-header .divider { background: linear-gradient(90deg, var(--primary), var(--accent)); }
+
+  /* PREP SECTION */
+  .prep-section { padding: 60px 20px 80px; max-width: 900px; margin: 0 auto; }
+  .prep-timeline { display: flex; flex-direction: column; gap: 32px; margin-top: 40px; }
+  .prep-phase { position: relative; padding-left: 32px; border-left: 3px solid var(--primary); }
+  .prep-phase-label { position: absolute; left: -82px; top: 0; width: 64px; text-align: right; font-size: 11px; font-weight: 700; color: var(--primary-deep); line-height: 1.3; }
+  .prep-phase-title { font-family: 'DM Serif Display', serif; font-size: 18px; font-weight: 400; color: var(--text-dark); margin-bottom: 16px; padding-left: 4px; }
+  .prep-phase-title::before { content: ''; position: absolute; left: -9px; top: 4px; width: 14px; height: 14px; background: var(--primary-deep); border-radius: 50%; border: 3px solid var(--bg); }
+
+  .prep-cards { display: flex; flex-direction: column; gap: 12px; }
+  .prep-card { background: white; border-radius: 12px; padding: 16px 20px; border: 1px solid #C8DCC8; transition: all 0.2s ease; }
+  .prep-card:hover { border-color: var(--primary-deep); box-shadow: 0 4px 16px rgba(160,82,45,0.1); }
+  .prep-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .prep-card-icon { width: 32px; height: 32px; min-width: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: 700; }
+  .prep-card-icon.app { background: #5B7FFF; }
+  .prep-card-icon.book { background: var(--primary-deep); }
+  .prep-card-icon.buy { background: var(--accent); }
+  .prep-card-icon.info { background: #4CAF50; }
+  .prep-card-title { font-size: 15px; font-weight: 700; color: var(--text-dark); }
+  .prep-card-body { font-size: 13px; line-height: 1.8; color: var(--text-mid); }
+  .prep-card-body strong { color: var(--text-dark); }
+  .prep-highlight { display: inline-block; background: var(--primary-light); color: var(--primary-deep); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin-top: 6px; }
+
+  .app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
+  .app-item { background: #F0E8E0; border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+  .app-item-name { font-weight: 700; color: var(--text-dark); margin-bottom: 2px; }
+  .app-item-use { font-size: 12px; color: var(--text-mid); }
+
+  /* FOOTER */
+  .footer { text-align: center; padding: 48px 20px; background: var(--bg); color: var(--text-mid); font-size: 13px; line-height: 1.8; }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .forecast-grid { flex-wrap: wrap; justify-content: center; }
+    .forecast-card { min-width: 140px; flex: 1; }
+    .hero { min-height: 90vh; }
+    .forecast-banner { min-height: 80vh; }
+    .map-section { min-height: auto; }
+    .tips-section { min-height: 80vh; }
+    .itinerary-hero, .prep-hero { min-height: 40vh; }
+  }
+</style>
+</head>
+<body>
+
+<div class="petals-container" id="petals"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-overlay"></div>
+  <div class="hero-badge">KIZHU'S REDWOOD GUIDE &middot; 2026</div>
+  <h1 class="hero-title">
+    <span class="highlight">Redwood &</span><br>Sequoia Parks
+  </h1>
+  <p class="hero-sub">Walk among the oldest, tallest trees on Earth &middot; A deep conversation with nature</p>
+  <div class="hero-date">
+    <span class="date-chip">5-7 Day Deep Hike</span>
+    <span class="date-chip">Redwood NP / Sequoia NP</span>
+    <span class="date-chip">California</span>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll to explore</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+</section>
+
+<!-- WEATHER & BEST SEASON -->
+<section class="forecast-banner">
+  <h2>Weather &middot; Best Season</h2>
+  <p>California is home to two kinds of "redwoods" -- the Coast Redwoods along the northern shore are the tallest trees on Earth, while the Giant Sequoias in the southern Sierra Nevada are the most massive. Both are worth visiting, and the experiences couldn't be more different.</p>
+  <div class="forecast-grid">
+    <div class="forecast-card">
+      <div class="label">Best Months</div>
+      <div class="value">May / Sep</div>
+      <div class="note">Avoid summer crowds and winter rains</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">Coast Redwood Temps</div>
+      <div class="value">50-65&deg;F</div>
+      <div class="note">(10-18&deg;C) Cool and foggy, even in summer</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">Sequoia Elevation</div>
+      <div class="value">6,500 ft+</div>
+      <div class="note">Mountain climate, big day-night swings</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">Entry Fee</div>
+      <div class="value">Free-$35</div>
+      <div class="note">Redwood NP is free!</div>
+    </div>
+  </div>
+
+  <div class="outfit-row">
+    <div class="outfit-card">
+      <div class="outfit-icon">TWO KINDS OF REDWOOD</div>
+      <div class="outfit-text">Coast Redwoods: tallest at 380 ft, slender and straight, in the northern coastal fog belt. Giant Sequoias: largest by volume, massive trunks, in the Sierra Nevada.</div>
+    </div>
+    <div class="outfit-card">
+      <div class="outfit-icon">WHAT TO WEAR</div>
+      <div class="outfit-text">Layer up! Coastal areas are foggy and chilly in the morning, sunny by afternoon. Sturdy hiking boots are a must -- many trails get muddy.</div>
+    </div>
+    <div class="outfit-card">
+      <div class="outfit-icon">DRIVING IS A MUST</div>
+      <div class="outfit-text">No public transit in or around the parks. You need a car. It's about 5.5 hours from San Francisco to Redwood National Park.</div>
+    </div>
+  </div>
+
+  <a class="photo-credit" href="https://unsplash.com" target="_blank">Photo on Unsplash</a>
+</section>
+
+<!-- TRAIL MAP -->
+<div class="map-section-wrapper">
+<section class="map-section">
+  <div class="section-header">
+    <h2>Trail Map</h2>
+    <div class="divider"></div>
+    <p>From easy strolls to serious hikes -- 10 handpicked trails</p>
+  </div>
+  <div class="map-container">
+    <div class="map-panel">
+      <!-- Redwood NP -->
+      <div class="panel-zone-title">
+        <span class="zone-dot" style="background: var(--primary-deep)"></span>
+        Redwood National Park (Coast Redwoods)
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num walk">1</div>
+          <div>
+            <div class="panel-card-title">Lady Bird Johnson Grove</div>
+            <div class="panel-card-title-en">Easy loop &middot; Great for families and all ages</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">Easy</span>
+          <span class="panel-card-tag hidden">Family-Friendly</span>
+        </div>
+        <div class="panel-card-desc">A 1.5-mile loop that transitions from second-growth forest into ancient old-growth -- the moment the light shifts and the air changes is unforgettable. 30-60 minutes, flat and accessible.</div>
+        <div class="panel-card-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            30-60 min
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+            1.5-mile loop
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num walk">2</div>
+          <div>
+            <div class="panel-card-title">Tall Trees Grove</div>
+            <div class="panel-card-title-en">Free permit required in advance</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">Moderate</span>
+          <span class="panel-card-tag metro">Permit Required</span>
+        </div>
+        <div class="panel-card-desc">Home to some of the tallest trees on Earth. Only 50 groups per day are allowed in -- book your free permit 180 days ahead through the Redwoods Conservancy website. A 7-mile dirt road leads to the trailhead, then it's a 4.5-mile round trip on foot.</div>
+        <div class="panel-card-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            3-4 hrs
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+            4.5 miles round trip
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num walk">3</div>
+          <div>
+            <div class="panel-card-title">Fern Canyon</div>
+            <div class="panel-card-title-en">Jurassic Park filming location</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">Easy</span>
+          <span class="panel-card-tag bonus">Film Location</span>
+        </div>
+        <div class="panel-card-desc">50-foot canyon walls draped in ferns -- this is where The Lost World: Jurassic Park was filmed. A 1.1-mile loop that feels like stepping into another era. Reservations required May through September.</div>
+        <div class="panel-card-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            ~1 hr
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+            1.1-mile loop
+          </div>
+        </div>
+      </div>
+
+      <!-- Humboldt -->
+      <div class="panel-zone-title">
+        <span class="zone-dot" style="background: var(--accent)"></span>
+        Humboldt Redwoods State Park
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num metro">4</div>
+          <div>
+            <div class="panel-card-title">Avenue of the Giants</div>
+            <div class="panel-card-title-en">31-mile scenic drive through old-growth forest</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag metro">Scenic Drive</span>
+          <span class="panel-card-tag walk">Multiple Short Trails</span>
+        </div>
+        <div class="panel-card-desc">A 31-mile road winding through the largest remaining stand of old-growth Coast Redwoods on Earth (Rockefeller Forest). Countless pullouts and short trails along the way -- plan to spend a full day stopping and exploring.</div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num metro">5</div>
+          <div>
+            <div class="panel-card-title">Founders Grove</div>
+            <div class="panel-card-title-en">A fallen 362-foot giant you can walk alongside</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">Easy</span>
+        </div>
+        <div class="panel-card-desc">A 0.5-mile trail where you can see the Dyerville Giant -- once 362 feet tall, now lying on its side. Walking its length is the only way to truly grasp how immense these trees are.</div>
+      </div>
+
+      <!-- Muir Woods -->
+      <div class="panel-zone-title">
+        <span class="zone-dot" style="background: #0891B2"></span>
+        Muir Woods National Monument (Near San Francisco)
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num bonus">6</div>
+          <div>
+            <div class="panel-card-title">Main Trail</div>
+            <div class="panel-card-title-en">Closest redwood experience to San Francisco</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">Easy</span>
+          <span class="panel-card-tag bonus">Half-Day Trip</span>
+        </div>
+        <div class="panel-card-desc">Just 20 minutes from the Golden Gate Bridge. A boardwalk trail threads through cathedral-like groves of ancient redwoods -- 1-mile round trip in 30 minutes. Entry is $15/person, parking $10 (reservation required). No cell service!</div>
+      </div>
+
+      <!-- Sequoia NP -->
+      <div class="panel-zone-title">
+        <span class="zone-dot" style="background: #E65100"></span>
+        Sequoia National Park (Giant Sequoias)
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num hidden">7</div>
+          <div>
+            <div class="panel-card-title">General Sherman Tree Trail</div>
+            <div class="panel-card-title-en">The largest tree on Earth by volume</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">Easy</span>
+          <span class="panel-card-tag hidden">World Record</span>
+        </div>
+        <div class="panel-card-desc">The largest living tree on the planet -- 52,508 cubic feet of wood, over 2,100 years old. The 1.1-mile trail is paved, but at 6,800 feet elevation the uphill return is harder than you'd expect.</div>
+        <div class="panel-card-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            30-45 min
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+            $35 entry per vehicle
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num hidden">8</div>
+          <div>
+            <div class="panel-card-title">Moro Rock</div>
+            <div class="panel-card-title-en">400 steps to a 360-degree panorama</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">Steep</span>
+          <span class="panel-card-tag photo">Stunning Views</span>
+        </div>
+        <div class="panel-card-desc">400 steps carved into a granite dome, 0.6 miles round trip with 300 feet of elevation gain. The reward at the top is a breathtaking 360-degree view of the Great Western Divide. Worth every step.</div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num hidden">9</div>
+          <div>
+            <div class="panel-card-title">Congress Trail</div>
+            <div class="panel-card-title-en">The densest concentration of giant sequoias</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">Moderate</span>
+        </div>
+        <div class="panel-card-desc">A 2.7-mile loop starting from the General Sherman Tree, passing clusters named "The Senate" and "The House." The sheer density of massive sequoias here is staggering -- you'll spend the whole walk craning your neck.</div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-card-num hidden">10</div>
+          <div>
+            <div class="panel-card-title">Mist Falls (Kings Canyon)</div>
+            <div class="panel-card-title-en">A river trail to one of the park's finest waterfalls</div>
+          </div>
+        </div>
+        <div class="panel-card-tags">
+          <span class="panel-card-tag walk">Moderate</span>
+          <span class="panel-card-tag bonus">Waterfall</span>
+        </div>
+        <div class="panel-card-desc">An 8.4-mile round trip following the Kings River to a spectacular waterfall. Most impressive in late spring and early summer when snowmelt is at its peak. The Kings Canyon area is open May through October.</div>
+        <div class="panel-card-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            4-5 hrs
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+            8.4 miles round trip
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Google Maps -->
+    <div class="map-wrapper">
+      <iframe
+        src="https://maps.google.com/maps?q=Redwood+National+Park+to+Sequoia+National+Park+California&t=m&z=6&output=embed"
+        style="border:0; width:100%; height:100%;"
+        allowfullscreen="" loading="lazy">
+      </iframe>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ITINERARY HERO -->
+<div class="itinerary-hero">
+  <div class="section-header">
+    <h2>6-Day Itinerary</h2>
+    <div class="divider"></div>
+    <p>San Francisco &rarr; Muir Woods &rarr; Redwood NP &rarr; Sequoia NP &rarr; Return</p>
+  </div>
+</div>
+
+<!-- ITINERARY -->
+<section class="itinerary-section">
+
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">1</span></div>
+      <div class="day-info">
+        <h3>San Francisco &middot; Muir Woods Half Day</h3>
+        <div class="day-date">Arrival Day</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">MORNING</div>
+        <div class="tl-title">Arrive at San Francisco International (SFO) &middot; Pick Up Rental Car</div>
+        <div class="tl-desc">A rental car is your only option -- there's no public transit to or within the parks. An SUV or AWD vehicle is recommended, as some trailhead roads are unpaved.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">1:00 PM</div>
+        <div class="tl-title">Muir Woods National Monument</div>
+        <div class="tl-desc">Just 20 minutes across the Golden Gate Bridge, this is the most accessible redwood experience in California. Walk the boardwalk beneath towering old-growth trees whose canopy blocks out the sky. Entry $15/person, parking $10. Important: there is zero cell service here -- screenshot your tickets and maps before arriving.</div>
+        <span class="tl-tag cherry">Coast Redwoods</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">5:00 PM</div>
+        <div class="tl-title">Dinner in Sausalito</div>
+        <div class="tl-desc">This charming waterfront town sits right on your way back from Muir Woods, with the San Francisco skyline glittering across the bay. Fresh seafood on the dock at sunset. Budget around $30-50/person.</div>
+        <span class="tl-tag eat">Waterfront Dining</span>
+      </div>
+    </div>
+    <div class="day-tip"><strong>Parking reservation required:</strong> Muir Woods parking must be booked ahead at GoMuirWoods.com -- it sells out fast in peak season. Alternatively, take the ferry to Sausalito and catch the shuttle bus.</div>
+  </div>
+
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">2</span></div>
+      <div class="day-info">
+        <h3>Drive North to Redwood Country</h3>
+        <div class="day-date">Road Trip Day</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item move">
+        <div class="tl-time">8:00 AM</div>
+        <div class="tl-title">San Francisco &rarr; Humboldt Redwoods</div>
+        <div class="tl-desc">Head north on US-101 for about 4 hours to the Avenue of the Giants. The drive itself is scenic -- winding through the coastal mountains and increasingly dense redwood forests of northern California.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">12:30 PM</div>
+        <div class="tl-title">Avenue of the Giants</div>
+        <div class="tl-desc">A 31-mile scenic road where your car is dwarfed by ancient giants. Stop at Founders Grove (0.5 miles, see the fallen 362-foot Dyerville Giant) and the Rockefeller Loop (the largest old-growth redwood forest on Earth).</div>
+        <span class="tl-tag cherry">Scenic Drive</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">2:30 PM</div>
+        <div class="tl-title">Chandelier Drive-Thru Tree</div>
+        <div class="tl-desc">Near Leggett, a living redwood with a hole carved through its trunk -- you can literally drive your car through the tree. $10 entry. Touristy? Yes. Uniquely Californian? Also yes.</div>
+        <span class="tl-tag shop">Roadside Attraction</span>
+      </div>
+      <div class="tl-item move">
+        <div class="tl-time">4:00 PM</div>
+        <div class="tl-title">Continue North &rarr; Crescent City</div>
+        <div class="tl-desc">About 2.5 more hours to Crescent City, your base camp near the northern end of Redwood National Park. Consider a quick stop in Trinidad for ocean views along the way.</div>
+      </div>
+    </div>
+    <div class="day-tip"><strong>Fill up often:</strong> Gas stations are sparse in rural northern California -- top off whenever you drop below half a tank. Cell service is also spotty, so download offline maps before you leave the city.</div>
+  </div>
+
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">3</span></div>
+      <div class="day-info">
+        <h3>Redwood National Park &middot; Full Hiking Day</h3>
+        <div class="day-date">Core Experience</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">8:00 AM</div>
+        <div class="tl-title">Tall Trees Grove</div>
+        <div class="tl-desc">This grove contains some of the tallest trees ever measured. You'll need a free permit booked 180 days ahead through the Redwoods Conservancy (only 50 groups per day). A 7-mile dirt road reaches the trailhead, then a 4.5-mile round-trip hike. The whole experience feels like a pilgrimage.</div>
+        <span class="tl-tag cherry">World's Tallest Trees</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">12:30 PM</div>
+        <div class="tl-title">Pack a Lunch &middot; Picnic Among the Giants</div>
+        <div class="tl-desc">There are no restaurants inside the park. Pick up sandwiches and water in Crescent City before heading out. Eating lunch on the forest floor surrounded by ancient redwoods is an experience no restaurant can match.</div>
+        <span class="tl-tag eat">Packed Lunch</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">2:00 PM</div>
+        <div class="tl-title">Fern Canyon</div>
+        <div class="tl-desc">50-foot walls covered entirely in ferns -- this is where The Lost World: Jurassic Park was filmed. An easy 1.1-mile loop, but the moment you step inside you'll forget what century it is. Reservations required May through September.</div>
+        <span class="tl-tag photo">Jurassic Park Location</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">4:30 PM</div>
+        <div class="tl-title">Lady Bird Johnson Grove &middot; Golden Hour Walk</div>
+        <div class="tl-desc">As the afternoon sun drops low, golden shafts of light filter through the canopy like cathedral windows. A gentle 1.5-mile loop and the perfect way to close out a long day on the trail.</div>
+        <span class="tl-tag photo">Magical Light</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">4</span></div>
+      <div class="day-info">
+        <h3>Drive South to Sequoia Country</h3>
+        <div class="day-date">Road Trip Day</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item move">
+        <div class="tl-time">7:00 AM</div>
+        <div class="tl-title">Crescent City &rarr; Fresno</div>
+        <div class="tl-desc">This is the longest drive of the trip -- roughly 7-8 hours. You can split it over two days with an overnight in Sacramento. The landscape transforms from misty coastal forest to the vast Central Valley and finally into the Sierra Nevada mountains.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">EVENING</div>
+        <div class="tl-title">Arrive in Three Rivers or Visalia</div>
+        <div class="tl-desc">Three Rivers is the gateway town to Sequoia NP, closest to the park entrance. Visalia is larger with more dining and lodging options. Stock up on food and water here -- supplies inside the park are very limited.</div>
+      </div>
+    </div>
+    <div class="day-tip"><strong>Split the drive:</strong> If 8 hours behind the wheel sounds rough, break it up with an overnight stop in Sacramento or Fresno. Gas and food are easy to find along I-5.</div>
+  </div>
+
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">5</span></div>
+      <div class="day-info">
+        <h3>Sequoia National Park &middot; The Largest Trees on Earth</h3>
+        <div class="day-date">Core Experience</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">8:00 AM</div>
+        <div class="tl-title">General Sherman Tree</div>
+        <div class="tl-desc">The single largest living organism on the planet. Over 2,100 years old with a base circumference of 102 feet. The 1.1-mile trail is paved, but at 6,800 feet elevation the return climb will remind you of the altitude. Take it slow and let your body adjust.</div>
+        <span class="tl-tag cherry">World's Largest Tree</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">9:30 AM</div>
+        <div class="tl-title">Congress Trail</div>
+        <div class="tl-desc">A 2.7-mile loop departing from the Sherman Tree, winding through "The Senate" and "The House" -- two clusters of enormous sequoias. The density of giant trees here is unmatched anywhere. Your neck will be sore from looking up.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">12:00 PM</div>
+        <div class="tl-title">Moro Rock</div>
+        <div class="tl-desc">400 steps carved into a granite dome. Just 0.6 miles but 300 feet of elevation gain. If heights make you nervous, you'll grip the railing -- but the 360-degree panorama of the Great Western Divide from the summit makes it all worthwhile.</div>
+        <span class="tl-tag photo">360-Degree Panorama</span>
+      </div>
+      <div class="tl-item food">
+        <div class="tl-time">2:00 PM</div>
+        <div class="tl-title">Lunch at Lodgepole</div>
+        <div class="tl-desc">The only spot inside the park with a small market offering sandwiches and snacks. Or bring your own -- a picnic beneath the sequoias is hard to beat.</div>
+        <span class="tl-tag eat">Quick Bite</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">3:30 PM</div>
+        <div class="tl-title">Crescent Meadow</div>
+        <div class="tl-desc">A lush green meadow ringed by giant sequoias -- John Muir called it "the gem of the Sierra." A peaceful 1.8-mile loop that feels like stepping into a fairy tale when the light is right.</div>
+        <span class="tl-tag photo">Dreamlike Scenery</span>
+      </div>
+    </div>
+    <div class="day-tip"><strong>Altitude awareness:</strong> Sequoia NP sits above 6,500 feet. Don't push yourself too hard on arrival -- drink plenty of water and slow down if you feel lightheaded or short of breath.</div>
+  </div>
+
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-num"><span class="d-label">DAY</span><span class="d-number">6</span></div>
+      <div class="day-info">
+        <h3>Kings Canyon & Departure</h3>
+        <div class="day-date">Final Day</div>
+      </div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item">
+        <div class="tl-time">8:00 AM</div>
+        <div class="tl-title">Grant Grove &middot; General Grant Tree</div>
+        <div class="tl-desc">The second-largest tree in the world, designated "The Nation's Christmas Tree." About an hour's drive from Sequoia into Kings Canyon's Grant Grove area. A short trail circles this 1,700-year-old titan.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">10:00 AM</div>
+        <div class="tl-title">Kings Canyon Scenic Byway</div>
+        <div class="tl-desc">If visiting between May and October, drive into Cedar Grove to see Kings Canyon -- one of the deepest canyons in North America. The scenic road alone is worth the trip. With extra time, tackle the Mist Falls trail (8.4 miles, 4-5 hours).</div>
+        <span class="tl-tag cherry">Dramatic Canyon</span>
+      </div>
+      <div class="tl-item move">
+        <div class="tl-time">2:00 PM</div>
+        <div class="tl-title">Depart &rarr; Los Angeles or San Francisco</div>
+        <div class="tl-desc">About 4.5 hours to either LA or SF. You can also fly out of Fresno Yosemite International (FAT), just 2 hours from the park.</div>
+      </div>
+    </div>
+    <div class="day-tip"><strong>Pack food daily:</strong> In-park dining is extremely limited. Every morning, stop in town to pick up a full day's worth of food and at least half a gallon of water per person.</div>
+  </div>
+
+</section>
+
+<!-- HIKING TIPS -->
+<section class="tips-section">
+  <div class="section-header">
+    <h2>Hiking Tips</h2>
+    <div class="divider"></div>
+    <p>Backcountry hiking demands more preparation than a city trip</p>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><rect x="4" y="8" width="32" height="24" rx="3" stroke="#1B4D2E" stroke-width="2.5"/><circle cx="20" cy="20" r="6" stroke="#1B4D2E" stroke-width="2"/></svg>
+      </div>
+      <h3>Visas & Entry</h3>
+      <p>International visitors may need a B1/B2 visa or ESTA (Visa Waiver Program). National parks require no additional permits -- except Tall Trees Grove and Fern Canyon, which need free advance reservations.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><rect x="8" y="4" width="24" height="32" rx="4" stroke="#1B4D2E" stroke-width="2.5"/><circle cx="20" cy="30" r="2" fill="#1B4D2E"/></svg>
+      </div>
+      <h3>Cell Service</h3>
+      <p>Critical: Redwood NP and Muir Woods have virtually no cell signal. Download offline maps (Google Maps / AllTrails) and screenshot all tickets and reservation confirmations before you go.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M20 4L6 14v22h28V14L20 4z" stroke="#1B4D2E" stroke-width="2.5" stroke-linejoin="round"/><rect x="15" y="22" width="10" height="14" rx="1" stroke="#1B4D2E" stroke-width="2"/></svg>
+      </div>
+      <h3>Where to Stay</h3>
+      <p>Camping: Redwood NP has several campgrounds ($35/night via ReserveCalifornia). Hotels: Crescent City (north), Three Rivers (south). Inside Sequoia: Wuksachi Lodge. Book early in peak season.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="16" stroke="#1B4D2E" stroke-width="2.5"/><path d="M14 20h12M20 14v12" stroke="#1B4D2E" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </div>
+      <h3>Budget Guide</h3>
+      <p>Budget: ~$60/day/person (camping + cooking). Mid-range: ~$150/day/person (hotels + restaurants). The America the Beautiful annual pass ($80) covers all national parks for a year.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M20 6a14 14 0 110 28 14 14 0 010-28z" stroke="#1B4D2E" stroke-width="2.5"/><path d="M20 14v8l5 3" stroke="#1B4D2E" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </div>
+      <h3>Wildlife Safety</h3>
+      <p>Black bears are present (no grizzlies). All food must be stored in bear-proof containers or lockers -- never leave food in your car. If you encounter a bear, make noise and make yourself look big. Bear canisters are required for backcountry camping in Sequoia.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M10 28c0-10 10-20 10-20s10 10 10 20c0 4-4 8-10 8s-10-4-10-8z" stroke="#1B4D2E" stroke-width="2.5"/><circle cx="20" cy="24" r="4" stroke="#1B4D2E" stroke-width="2"/></svg>
+      </div>
+      <h3>Gear Essentials</h3>
+      <p>Waterproof hiking boots (trails are often muddy), layered clothing, rain jacket, headlamp, at least half a gallon of water per person per day, sunscreen, first-aid kit. Bring a windbreaker for the coast and insulating layers for the mountains.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BEFORE YOU GO HERO -->
+<div class="prep-hero">
+  <div class="section-header">
+    <h2>Before You Go</h2>
+    <div class="divider"></div>
+    <p>Wilderness trips require more advance planning than most vacations</p>
+  </div>
+</div>
+
+<!-- BEFORE YOU GO -->
+<section class="prep-section">
+  <div class="prep-timeline">
+    <div class="prep-phase">
+      <div class="prep-phase-label">3 Months<br>Before</div>
+      <div class="prep-phase-title">Permits & Core Bookings</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon book"><svg viewBox="0 0 20 20" fill="white" width="14" height="14"><rect x="3" y="2" width="14" height="16" rx="2"/></svg></div>
+            <div class="prep-card-title">Visa / ESTA (International Visitors)</div>
+          </div>
+          <div class="prep-card-body">Citizens of Visa Waiver Program countries can apply for ESTA online ($21, valid 2 years). Others will need a B1/B2 visa -- schedule your embassy interview 2-3 months ahead. <span class="prep-highlight">ESTA approval is usually within 72 hours</span></div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon book"><svg viewBox="0 0 20 20" fill="white" width="14" height="14"><rect x="3" y="2" width="14" height="16" rx="2"/></svg></div>
+            <div class="prep-card-title">Tall Trees Grove Permit</div>
+          </div>
+          <div class="prep-card-body">The most important reservation of the trip. Only 50 groups per day, free but must be booked through the Redwoods Conservancy website. <strong>Opens 180 days in advance</strong> -- popular dates fill up fast.</div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon buy"><svg viewBox="0 0 20 20" fill="white" width="14" height="14"><path d="M3 5h14l-2 10H5L3 5z"/></svg></div>
+            <div class="prep-card-title">Flights + Rental Car</div>
+          </div>
+          <div class="prep-card-body">Fly into San Francisco (SFO) or Los Angeles (LAX). A rental car is essential -- an SUV is recommended. <strong>Rough prices:</strong> Domestic round-trip flights $200-500, rental car $50-80/day.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prep-phase">
+      <div class="prep-phase-label">1 Month<br>Before</div>
+      <div class="prep-phase-title">Campgrounds & Gear</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon info"><svg viewBox="0 0 20 20" fill="white" width="14" height="14"><circle cx="10" cy="10" r="8"/></svg></div>
+            <div class="prep-card-title">Reserve Campsites or Hotels</div>
+          </div>
+          <div class="prep-card-body">Book campsites through ReserveCalifornia (Redwood NP) and Recreation.gov (Sequoia NP). Hotel picks: Crescent City (northern leg), Wuksachi Lodge (inside Sequoia), Three Rivers (southern gateway).</div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon buy"><svg viewBox="0 0 20 20" fill="white" width="14" height="14"><path d="M3 5h14l-2 10H5L3 5z"/></svg></div>
+            <div class="prep-card-title">America the Beautiful Annual Pass</div>
+          </div>
+          <div class="prep-card-body">$80 for unlimited entry to all national parks for one year. Sequoia + Kings Canyon entry alone is $35/vehicle -- visit twice and the pass pays for itself. Available at any national park entrance.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prep-phase">
+      <div class="prep-phase-label">3 Days<br>Before</div>
+      <div class="prep-phase-title">Downloads & Packing</div>
+      <div class="prep-cards">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon app"><svg viewBox="0 0 20 20" fill="white" width="14" height="14"><path d="M4 4h12v12H4z"/></svg></div>
+            <div class="prep-card-title">Go Offline (This Is Critical)</div>
+          </div>
+          <div class="prep-card-body">
+            <div class="app-grid">
+              <div class="app-item"><div class="app-item-name">Google Maps</div><div class="app-item-use">Download Northern + Central CA offline</div></div>
+              <div class="app-item"><div class="app-item-name">AllTrails</div><div class="app-item-use">Save all trail maps for offline use</div></div>
+              <div class="app-item"><div class="app-item-name">NPS App</div><div class="app-item-use">Official National Park Service app</div></div>
+              <div class="app-item"><div class="app-item-name">GasBuddy</div><div class="app-item-use">Find the nearest gas station</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-card-icon buy"><svg viewBox="0 0 20 20" fill="white" width="14" height="14"><path d="M3 5h14l-2 10H5L3 5z"/></svg></div>
+            <div class="prep-card-title">Packing Checklist</div>
+          </div>
+          <div class="prep-card-body">
+            <strong>Must-haves:</strong> Waterproof hiking boots, layered clothing (moisture-wicking base + fleece + windproof shell), rain jacket, 2L water bottle, headlamp, first-aid kit, sunscreen<br>
+            <strong>Camping add-ons:</strong> Tent, sleeping bag (rated to 32&deg;F / 0&deg;C), sleeping pad, camp stove + fuel canister, bear canister<br>
+            <strong>Leave behind:</strong> Cotton clothing (stays wet forever), anything you can't carry for 8 miles
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="#1B4D2E" style="vertical-align: middle"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+  </p>
+  <p>Happy Trails! May the ancient giants leave you with a little more peace than you arrived with.</p>
+  <p style="margin-top: 8px; font-size: 11px; opacity: 0.6;">
+    All photos from Unsplash &middot; Prices are estimates &middot; 2026
+  </p>
+</footer>
+
+<script>
+  // === Fireflies — forest theme ===
+  (function() {
+    const container = document.getElementById('petals');
+    const colors = ['rgba(220,160,60,0.9)', 'rgba(200,140,50,0.7)', 'rgba(240,180,80,0.8)'];
+    let activeCount = 0;
+    const MAX = 8;
+
+    function createFirefly() {
+      if (activeCount >= MAX) { setTimeout(createFirefly, 2000); return; }
+      activeCount++;
+      const ff = document.createElement('div');
+      ff.className = 'firefly';
+      const size = Math.random() * 3 + 3;
+      ff.style.width = size + 'px';
+      ff.style.height = size + 'px';
+      // Spread across zones
+      const zone = Math.floor(Math.random() * 5);
+      ff.style.left = (zone * 20 + Math.random() * 15) + '%';
+      ff.style.top = (20 + Math.random() * 60) + '%';
+      ff.style.background = 'radial-gradient(circle, ' + colors[Math.floor(Math.random() * colors.length)] + ' 0%, transparent 70%)';
+      const duration = Math.random() * 4 + 4;
+      ff.style.animationDuration = duration + 's';
+      container.appendChild(ff);
+      setTimeout(() => { ff.remove(); activeCount--; createFirefly(); }, duration * 1000);
+    }
+
+    for (let i = 0; i < MAX; i++) {
+      setTimeout(createFirefly, i * 2000);
+    }
+  })();
+
+  // === Intersection Observer ===
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.tip-card, .forecast-card, .day-block, .prep-phase').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1)';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
